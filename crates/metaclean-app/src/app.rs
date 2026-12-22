@@ -854,7 +854,6 @@ impl Render for MetaCleanApp
                 language_menu_open: self.show_language_menu,
                 languages,
                 hex_input: Some(self.hex_input.clone()),
-                hex_invalid: self.hex_invalid,
                 on_action: action_cb,
             });
             let backdrop = div().id("settings-backdrop").absolute().top(px(0.0)).left(px(0.0)).right(px(0.0)).bottom(px(0.0)).bg(theme.backdrop.with_alpha(BACKDROP_ALPHA)).on_click(cx.listener(|this, _event, _window, cx| {

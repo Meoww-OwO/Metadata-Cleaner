@@ -45,7 +45,6 @@ pub struct SettingsDrawerProps
     pub language_menu_open: bool,
     pub languages: Vec<(String, String)>,
     pub hex_input: Option<gpui::Entity<crate::components::hex_input::HexField>>,
-    pub hex_invalid: bool,
     pub on_action: ActionCallback,
 }
 
@@ -178,7 +177,6 @@ fn render_accent(theme: &Theme, props: &SettingsDrawerProps, on_action: &ActionC
             let _ = (HEX_APPLY_WIDTH, HEX_INPUT_WIDTH);
             div().text_size(px(12.0)).font_family(FONT_FAMILY).text_color(theme.text.to_hsla()).child(props.settings.accent_color.to_uppercase()).into_any_element()
         });
-    let _ = props.hex_invalid;
     div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.accent)).child(row).child(hex_row).into_any_element()
 }
 
@@ -237,8 +235,6 @@ fn render_concurrency(theme: &Theme, props: &SettingsDrawerProps, on_action: &Ac
     }
 
     let custom_active = props.settings.concurrency.is_some() && !presets.contains(&props.settings.concurrency.unwrap_or(0));
-    let custom_bg = if custom_active { theme.action.to_hsla() } else { theme.background.with_alpha(0.0) };
-    let custom_fg = if custom_active { theme.action_label.to_hsla() } else { theme.text_secondary.to_hsla() };
     let minus_cb = clone_action(on_action, SettingsAction::StepConcurrency(-1));
     let plus_cb = clone_action(on_action, SettingsAction::StepConcurrency(1));
     let minus_hover = theme.surface_hover.to_hsla();
@@ -247,7 +243,6 @@ fn render_concurrency(theme: &Theme, props: &SettingsDrawerProps, on_action: &Ac
     let plus = div().id("threads-plus").flex().items_center().justify_center().size(px(STEP_BUTTON_SIZE)).rounded(px(6.0)).cursor_pointer().text_color(theme.text_secondary.to_hsla()).hover(move |style| style.bg(plus_hover)).child(icon(ICON_PLUS, 14.0, theme.text_secondary.to_hsla())).on_click(plus_cb);
     let count_label = props.labels.concurrency_custom.replace("{n}", &current.to_string());
     let stepper = div().mt(px(2.0)).flex().flex_row().items_center().justify_between().gap(px(6.0)).p(px(4.0)).rounded(px(9.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla()).child(minus).child(div().flex_1().text_center().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(custom_fg_override(theme, custom_active)).child(count_label)).child(plus);
-    let _ = (custom_bg, custom_fg);
     div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.performance)).child(row).child(stepper).into_any_element()
 }
 
@@ -275,8 +270,6 @@ fn render_toggle(theme: &Theme, index: usize, checked: bool, labels: &(String, S
     let knob = div().absolute().top(px(3.0)).left(px(if checked { 19.0 } else { 3.0 })).size(px(14.0)).rounded(px(7.0)).bg(knob_color);
     let track = div().relative().w(px(36.0)).h(px(20.0)).flex_none().rounded(px(10.0)).bg(track_color).child(knob);
     let text = div().flex().flex_col().flex_1().min_w(px(0.0)).child(div().text_size(px(13.0)).font_weight(FontWeight::MEDIUM).text_color(theme.text.to_hsla()).child(labels.0.clone())).child(div().text_size(px(11.0)).text_color(theme.text_secondary.to_hsla()).child(labels.1.clone()));
-    let hover_bg = theme.surface.with_alpha(0.0);
-    let _ = hover_bg;
     div().id(SharedString::from(format!("toggle-{}", index))).flex().flex_row().items_center().gap(px(12.0)).py(px(8.0)).cursor_pointer().rounded(px(8.0)).child(text).child(track).on_click(on_click).into_any_element()
 }
 
