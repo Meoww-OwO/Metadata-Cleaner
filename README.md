@@ -6,7 +6,7 @@ The application is inspired by the workflow of ExifCleaner, but it is an indepen
 
 ## Features
 
-- Batch cleaning of images, RAW photos, media files, and PDF documents.
+- Batch cleaning of images, media files, and PDF documents.
 - Drag and drop for files and folders, with recursive folder scanning.
 - Bounded-concurrency worker pool that saturates available CPU cores.
 - Copy mode (originals stay untouched) and overwrite mode.
@@ -18,10 +18,13 @@ The application is inspired by the workflow of ExifCleaner, but it is an indepen
 
 ## Supported formats
 
-- Images: jpg, jpeg, png, gif, tiff, tif, webp, heic, heif, bmp, avif, svg.
-- RAW: cr2, cr3, nef, arw, orf, rw2, raf, dng, pef, srw.
-- Media: mp4, mov, avi, m4a, m4v, 3gp, wmv.
+Native cleaning is implemented in Rust for:
+
+- Images: jpg, jpeg, png, webp, gif, heic, heif, avif.
+- Media: mp4, mov, m4a, m4v, 3gp.
 - Documents: pdf.
+
+Files with other extensions (tiff, raw formats, bmp, svg, avi, wmv, and so on) are refused with an explicit "unsupported" outcome and are left untouched. No external tools are bundled or invoked.
 
 ## Requirements
 
@@ -44,9 +47,8 @@ The release binary is produced at `target/release/metaclean` (`metaclean.exe` on
 - `make build`: build the workspace in debug mode.
 - `make build-release`: build the optimized single-binary release.
 - `make test`: run the full test suite.
-- `make fmt`: format all Rust sources.
 - `make clippy`: lint with warnings denied.
-- `make check`: format, lint, and test.
+- `make check`: lint and test.
 
 ## Configuration
 

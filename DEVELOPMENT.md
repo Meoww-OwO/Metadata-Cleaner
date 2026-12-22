@@ -16,23 +16,35 @@ crates/
             metadata_diff.rs   before/after diff grouping for the UI
             path_safety.rs     validation for paths crossing protocol boundaries
             outcome.rs         status, outcome, and failure model
+            intake.rs          file and folder intake classification
             pipeline.rs        bounded-concurrency worker pool
-            engine/            native metadata cleaners and module entry point
+            engine/            native cleaners and dispatch
+                mod.rs         engine selection, atomic write, verification
+                jpeg.rs        JPEG segment walker + minimal EXIF rebuild
+                png.rs         PNG chunk walker (eXIf, tEXt, zTXt, iTXt, ...)
+                webp.rs        RIFF WebP chunk walker + VP8X flag patching
+                gif.rs         GIF block walker (comments, XMP, ICC)
+                isobmff.rs     ISO BMFF boxes + HEIF/AVIF item tables
+                pdf.rs         PDF info/catalog metadata rewrite
+                xmp.rs         lightweight XMP leaf extraction
         assets/
             locales/           translation JSON files, embedded at compile time
             languages.json     language display names, embedded at compile time
     metaclean-app/             GPUI desktop application (binary: metaclean)
+        assets/                embedded brand mark and Inter font files
         src/
             main.rs            application entry point and window setup
             app.rs             root view state and orchestration
             theme.rs           appearance modes and design tokens
             assets.rs          embedded fonts, icons, and images
             i18n.rs            reactive locale state
+            rows.rs            row model, natural sort, formatting
             components/        view builders for each screen region
                 empty_state.rs drop zone and choose buttons
                 file_table.rs  file rows, sort, expansion, metadata diff
                 status_bar.rs  progress summary and settings button
                 settings_drawer.rs appearance, language, and preset toggles
+                toast.rs       transient notifications
 ```
 
 ## Architecture
@@ -61,7 +73,7 @@ drag and drop / file dialog
 
 ### Native engine first
 
-The app performs cleaning with pure Rust code paths: byte-level container walkers for JPEG, PNG, and WebP, and a document rewrite for PDF. This keeps startup fast, avoids spawning external processes, and allows the entire application to ship as one binary. Formats that need a different strategy are handled by a generic fallback that copies the file unchanged and reports `unchanged` (see the known limitations section of the README).
+The app performs cleaning with pure Rust code paths: byte-level container walkers for JPEG, PNG, WebP, and GIF; ISO BMFF box and HEIF item table rewriting for HEIC/HEIF/AVIF/MP4/MOV/M4A/M4V/3GP; and a document rewrite for PDF. This keeps startup fast, avoids spawning external processes, and allows the entire application to ship as one binary. Formats without a native cleaner (TIFF, RAW, BMP, SVG, AVI, WMV, and so on) are refused with `FailureKind::Refused` and the original file is left untouched.
 
 ### Copy mode is the default
 
