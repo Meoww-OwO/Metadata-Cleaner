@@ -12,6 +12,10 @@ rust-version = "1.100"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 parking_lot = "0.13.0"
+img-parts = "0.4.2"
+kamadak-exif = "0.6.2"
+lopdf = { version = "0.48.0", default-features = false, features = ["chrono-clock"] }
+miniz_oxide = "0.9.1"
 gpui = "0.3.0"
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
 

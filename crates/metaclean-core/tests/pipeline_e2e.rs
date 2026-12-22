@@ -19,7 +19,7 @@ fn synthetic_cleaner(request: &CleanRequest) -> CleanOutcome
 {
     let name = request.path.to_string_lossy().to_string();
     let numeric: usize = name.chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0);
-    if numeric % 17 == 0
+    if numeric.is_multiple_of(17)
     {
         return CleanOutcome::error(request.path.clone(), 1024, FailureKind::Write, "simulated write failure".to_string());
     }

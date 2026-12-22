@@ -61,7 +61,7 @@ pub fn parse_grouped_key(key: &str) -> (String, String)
 
 pub fn is_excluded_diff_field(field: &str) -> bool
 {
-    EXCLUDED_DIFF_FIELDS.iter().any(|excluded| *excluded == field)
+    EXCLUDED_DIFF_FIELDS.contains(&field)
 }
 
 pub fn compute_metadata_diff(before: &BTreeMap<String, String>, after: &BTreeMap<String, String>) -> Vec<MetadataDiffGroup>

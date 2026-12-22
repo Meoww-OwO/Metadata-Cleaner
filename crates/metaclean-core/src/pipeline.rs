@@ -109,7 +109,7 @@ impl Pipeline
                 });
             }
         });
-        let mut collected = Arc::try_unwrap(collector).ok().expect("collector uniquely owned").into_inner();
+        let mut collected = collector.lock().clone();
         collected.sort_by_key(|(index, _)| *index);
         collected.into_iter().map(|(_, outcome)| outcome).collect()
     }
