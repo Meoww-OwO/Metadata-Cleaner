@@ -9,5 +9,9 @@ rust-version.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 parking_lot.workspace = true
+img-parts.workspace = true
+kamadak-exif.workspace = true
+lopdf.workspace = true
+miniz_oxide.workspace = true
 
 [dev-dependencies]

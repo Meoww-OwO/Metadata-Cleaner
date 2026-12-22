@@ -16,7 +16,7 @@ TARGET_DIR := target
 PACKAGE_CORE := metaclean-core
 PACKAGE_APP := metaclean-app
 
-.PHONY: all clean build build-release test fmt clippy check cross
+.PHONY: all clean build build-release test clippy check cross
 
 all: build
 
@@ -32,10 +32,7 @@ build-release:
 test:
 	$(CARGO) test --workspace
 
-fmt:
-	$(CARGO) fmt --all
-
 clippy:
 	$(CARGO) clippy --workspace --all-targets -- -D warnings
 
-check: fmt clippy test
+check: clippy test

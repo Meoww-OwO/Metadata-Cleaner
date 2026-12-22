@@ -128,5 +128,12 @@
 	"folder.files": "Bestanden: {count}",
 	"folder.supportedFiles": "Ondersteunde bestanden: {count}",
 	"reveal.original": "Origineel weergeven in bestandsbeheer",
-	"reveal.cleanedCopy": "Opgeschoonde kopie weergeven in bestandsbeheer"
+	"reveal.cleanedCopy": "Opgeschoonde kopie weergeven in bestandsbeheer",
+	"settings.accent": "Accentkleur",
+	"settings.accent.custom": "Aangepaste hex",
+	"settings.performance": "Prestaties",
+	"settings.performance.auto": "Automatisch",
+	"settings.performance.threads": "{n} threads",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Dit formaat heeft nog geen native cleaner; het origineel is ongewijzigd"
 }

@@ -128,5 +128,12 @@
 	"folder.files": "{count} فایل",
 	"folder.supportedFiles": "{count} فایل پشتیبانی‌شده",
 	"reveal.original": "نمایش فایل اصلی در مدیر فایل",
-	"reveal.cleanedCopy": "نمایش نسخهٔ پاک‌سازی‌شده در مدیر فایل"
+	"reveal.cleanedCopy": "نمایش نسخهٔ پاک‌سازی‌شده در مدیر فایل",
+	"settings.accent": "رنگ تأکید",
+	"settings.accent.custom": "کد hex سفارشی",
+	"settings.performance": "عملکرد",
+	"settings.performance.auto": "خودکار",
+	"settings.performance.threads": "{n} رشته",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "این قالب هنوز پاک‌کننده بومی ندارد؛ فایل اصلی بدون تغییر ماند"
 }

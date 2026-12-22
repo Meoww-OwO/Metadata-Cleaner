@@ -128,5 +128,12 @@
 	"folder.files": "{count} filer",
 	"folder.supportedFiles": "{count} understøttede filer",
 	"reveal.original": "Vis originalen i filhåndteringen",
-	"reveal.cleanedCopy": "Vis den rensede kopi i filhåndteringen"
+	"reveal.cleanedCopy": "Vis den rensede kopi i filhåndteringen",
+	"settings.accent": "Accentfarve",
+	"settings.accent.custom": "Tilpasset hex",
+	"settings.performance": "Ydeevne",
+	"settings.performance.auto": "Auto",
+	"settings.performance.threads": "{n} tråde",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Dette format har endnu ingen indbygget renser; originalen er uændret"
 }

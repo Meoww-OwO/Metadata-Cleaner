@@ -128,5 +128,12 @@
 	"folder.files": "Filer: {count}",
 	"folder.supportedFiles": "Filer som stöds: {count}",
 	"reveal.original": "Visa originalet i filhanteraren",
-	"reveal.cleanedCopy": "Visa den rensade kopian i filhanteraren"
+	"reveal.cleanedCopy": "Visa den rensade kopian i filhanteraren",
+	"settings.accent": "Accentfärg",
+	"settings.accent.custom": "Anpassad hex",
+	"settings.performance": "Prestanda",
+	"settings.performance.auto": "Auto",
+	"settings.performance.threads": "{n} trådar",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Det här formatet har ingen inbyggd rensare än; originalet är oförändrat"
 }

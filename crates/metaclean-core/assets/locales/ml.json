@@ -128,5 +128,12 @@
 	"folder.files": "{count} ഫയലുകൾ",
 	"folder.supportedFiles": "പിന്തുണയ്ക്കുന്ന {count} ഫയലുകൾ",
 	"reveal.original": "ഫയൽ മാനേജറിൽ മൂല ഫയൽ കാണിക്കുക",
-	"reveal.cleanedCopy": "ഫയൽ മാനേജറിൽ വൃത്തിയാക്കിയ പകർപ്പ് കാണിക്കുക"
+	"reveal.cleanedCopy": "ഫയൽ മാനേജറിൽ വൃത്തിയാക്കിയ പകർപ്പ് കാണിക്കുക",
+	"settings.accent": "അക്സെന്റ് നിറം",
+	"settings.accent.custom": "ഇഷ്ടാനുസൃത hex",
+	"settings.performance": "പ്രകടനം",
+	"settings.performance.auto": "ഓട്ടോ",
+	"settings.performance.threads": "{n} ത്രെഡുകൾ",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "ഈ ഫോർമാറ്റിന് ഇതുവരെ സ്വന്തം ക്ലീനർ ഇല്ല; ഒറിജിനൽ മാറ്റമില്ലാതെ തുടർന്നു"
 }

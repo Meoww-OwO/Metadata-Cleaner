@@ -128,5 +128,12 @@
 	"folder.files": "Pliki: {count}",
 	"folder.supportedFiles": "Obsługiwane pliki: {count}",
 	"reveal.original": "Pokaż oryginał w menedżerze plików",
-	"reveal.cleanedCopy": "Pokaż wyczyszczoną kopię w menedżerze plików"
+	"reveal.cleanedCopy": "Pokaż wyczyszczoną kopię w menedżerze plików",
+	"settings.accent": "Kolor akcentu",
+	"settings.accent.custom": "Własny hex",
+	"settings.performance": "Wydajność",
+	"settings.performance.auto": "Automatycznie",
+	"settings.performance.threads": "{n} wątków",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Ten format nie ma jeszcze natywnego czyszczenia; oryginał pozostał bez zmian"
 }

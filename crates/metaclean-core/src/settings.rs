@@ -14,6 +14,7 @@ pub struct Settings
     pub preserve_resolution: bool,
     pub save_as_copy: bool,
     pub preserve_timestamps: bool,
+    pub remove_xattrs: bool,
     pub theme_mode: ThemeMode,
     pub accent_color: String,
     pub language: String,
@@ -39,6 +40,7 @@ impl Default for Settings
             preserve_resolution: true,
             save_as_copy: true,
             preserve_timestamps: true,
+            remove_xattrs: false,
             theme_mode: ThemeMode::System,
             accent_color: DEFAULT_ACCENT_COLOR.to_string(),
             language: "en".to_string(),
@@ -83,11 +85,9 @@ pub fn normalize_accent_color(value: &str) -> Option<String>
 pub fn settings_dir() -> Option<PathBuf>
 {
     if let Ok(explicit) = std::env::var("METACLEAN_CONFIG_DIR")
+        && !explicit.trim().is_empty()
     {
-        if !explicit.trim().is_empty()
-        {
-            return Some(PathBuf::from(explicit));
-        }
+        return Some(PathBuf::from(explicit));
     }
     let base = platform_config_base()?;
     Some(base.join(SETTINGS_DIR_NAME))

@@ -128,5 +128,12 @@
 	"folder.files": "Файлов: {count}",
 	"folder.supportedFiles": "Поддерживаемых файлов: {count}",
 	"reveal.original": "Показать оригинал в файловом менеджере",
-	"reveal.cleanedCopy": "Показать очищенную копию в файловом менеджере"
+	"reveal.cleanedCopy": "Показать очищенную копию в файловом менеджере",
+	"settings.accent": "Акцентный цвет",
+	"settings.accent.custom": "Пользовательский hex",
+	"settings.performance": "Производительность",
+	"settings.performance.auto": "Авто",
+	"settings.performance.threads": "{n} потоков",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Для этого формата пока нет встроенной очистки; исходный файл не изменён"
 }

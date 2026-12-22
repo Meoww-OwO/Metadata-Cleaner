@@ -128,5 +128,12 @@
 	"folder.files": "{count} fișiere",
 	"folder.supportedFiles": "{count} fișiere acceptate",
 	"reveal.original": "Arată originalul în managerul de fișiere",
-	"reveal.cleanedCopy": "Arată copia curățată în managerul de fișiere"
+	"reveal.cleanedCopy": "Arată copia curățată în managerul de fișiere",
+	"settings.accent": "Culoare de accent",
+	"settings.accent.custom": "Cod hex personalizat",
+	"settings.performance": "Performanță",
+	"settings.performance.auto": "Automat",
+	"settings.performance.threads": "{n} fire",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Acest format nu are încă un curățător nativ; originalul a rămas neschimbat"
 }

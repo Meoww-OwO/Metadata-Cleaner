@@ -128,5 +128,12 @@
 	"folder.files": "Datoteke: {count}",
 	"folder.supportedFiles": "Podržanih datoteka: {count}",
 	"reveal.original": "Prikaži izvornu datoteku u upravitelju datoteka",
-	"reveal.cleanedCopy": "Prikaži očišćenu kopiju u upravitelju datoteka"
+	"reveal.cleanedCopy": "Prikaži očišćenu kopiju u upravitelju datoteka",
+	"settings.accent": "Boja naglaska",
+	"settings.accent.custom": "Prilagođeni hex",
+	"settings.performance": "Izvedba",
+	"settings.performance.auto": "Automatski",
+	"settings.performance.threads": "{n} dretvi",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Ovaj format još nema izvorni čistač; original je nepromijenjen"
 }

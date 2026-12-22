@@ -3,10 +3,19 @@
 *.toml text eol=lf
 *.md text eol=lf
 *.json text eol=lf
+*.yml text eol=lf
+Makefile text eol=lf
 *.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.pdf binary
 *.ico binary
 *.icns binary
 *.ttf binary
 *.otf binary
 *.woff binary
 *.woff2 binary
+*.exe binary
+crates/metaclean-core/tests/fixtures/* binary

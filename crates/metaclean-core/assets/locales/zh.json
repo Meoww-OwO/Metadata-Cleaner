@@ -128,5 +128,12 @@
 	"folder.files": "{count} 个文件",
 	"folder.supportedFiles": "{count} 个受支持的文件",
 	"reveal.original": "在文件管理器中显示原文件",
-	"reveal.cleanedCopy": "在文件管理器中显示清理后的副本"
+	"reveal.cleanedCopy": "在文件管理器中显示清理后的副本",
+	"settings.accent": "强调色",
+	"settings.accent.custom": "自定义十六进制",
+	"settings.performance": "性能",
+	"settings.performance.auto": "自动",
+	"settings.performance.threads": "{n} 个线程",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "此格式尚无原生清理器；原文件未更改"
 }

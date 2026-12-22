@@ -128,5 +128,12 @@
 	"folder.files": "{count} files",
 	"folder.supportedFiles": "{count} supported files",
 	"reveal.original": "Reveal original in file manager",
-	"reveal.cleanedCopy": "Reveal cleaned copy in file manager"
+	"reveal.cleanedCopy": "Reveal cleaned copy in file manager",
+	"settings.accent": "Accent color",
+	"settings.accent.custom": "Custom hex",
+	"settings.performance": "Performance",
+	"settings.performance.auto": "Auto",
+	"settings.performance.threads": "{n} threads",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "This format has no native cleaner yet; the original was left unchanged"
 }

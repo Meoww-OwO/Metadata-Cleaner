@@ -128,5 +128,12 @@
 	"folder.files": "{count} fitxers",
 	"folder.supportedFiles": "{count} fitxers compatibles",
 	"reveal.original": "Mostra l'original al gestor de fitxers",
-	"reveal.cleanedCopy": "Mostra la còpia neta al gestor de fitxers"
+	"reveal.cleanedCopy": "Mostra la còpia neta al gestor de fitxers",
+	"settings.accent": "Color d'accent",
+	"settings.accent.custom": "Hex personalitzat",
+	"settings.performance": "Rendiment",
+	"settings.performance.auto": "Automàtic",
+	"settings.performance.threads": "{n} fils",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Aquest format encara no té un netejador natiu; l'original no s'ha modificat"
 }

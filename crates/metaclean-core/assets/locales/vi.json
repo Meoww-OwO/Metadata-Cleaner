@@ -128,5 +128,12 @@
 	"folder.files": "{count} tệp",
 	"folder.supportedFiles": "{count} tệp được hỗ trợ",
 	"reveal.original": "Hiển thị tệp gốc trong trình quản lý tệp",
-	"reveal.cleanedCopy": "Hiển thị bản sao đã làm sạch trong trình quản lý tệp"
+	"reveal.cleanedCopy": "Hiển thị bản sao đã làm sạch trong trình quản lý tệp",
+	"settings.accent": "Màu nhấn",
+	"settings.accent.custom": "Mã hex tùy chỉnh",
+	"settings.performance": "Hiệu năng",
+	"settings.performance.auto": "Tự động",
+	"settings.performance.threads": "{n} luồng",
+	"intake.chooseFilesShortcut": "Mở tệp",
+	"outcome.unsupportedFormat": "Định dạng này chưa có bộ làm sạch gốc; tệp gốc được giữ nguyên"
 }

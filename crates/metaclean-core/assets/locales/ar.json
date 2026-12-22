@@ -128,5 +128,12 @@
 	"folder.files": "{count} من الملفات",
 	"folder.supportedFiles": "{count} من الملفات المدعومة",
 	"reveal.original": "إظهار الملف الأصلي في مدير الملفات",
-	"reveal.cleanedCopy": "إظهار النسخة المنظَّفة في مدير الملفات"
+	"reveal.cleanedCopy": "إظهار النسخة المنظَّفة في مدير الملفات",
+	"settings.accent": "لون التمييز",
+	"settings.accent.custom": "كود hex مخصص",
+	"settings.performance": "الأداء",
+	"settings.performance.auto": "تلقائي",
+	"settings.performance.threads": "{n} خيوط",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "لا يزال هذا التنسيق بلا منظف أصلي؛ بقي الملف الأصلي دون تغيير"
 }
