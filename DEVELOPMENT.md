@@ -1,0 +1,116 @@
+# Development Guide
+
+This document explains how Metaclean is structured, why the important decisions were made, and where to add new code safely.
+
+## Repository layout
+
+```
+Cargo.toml                     workspace manifest, shared dependency versions
+Makefile                       cross-platform entry points: clean, build, test
+crates/
+    metaclean-core/            domain and engine logic, no UI dependencies
+        src/
+            file_types.rs      supported extensions and category classification
+            settings.rs        settings schema, defaults, load and save
+            i18n.rs            embedded locale loading and interpolation
+            metadata_diff.rs   before/after diff grouping for the UI
+            path_safety.rs     validation for paths crossing protocol boundaries
+            outcome.rs         status, outcome, and failure model
+            pipeline.rs        bounded-concurrency worker pool
+            engine/            native metadata cleaners and module entry point
+        assets/
+            locales/           translation JSON files, embedded at compile time
+            languages.json     language display names, embedded at compile time
+    metaclean-app/             GPUI desktop application (binary: metaclean)
+        src/
+            main.rs            application entry point and window setup
+            app.rs             root view state and orchestration
+            theme.rs           appearance modes and design tokens
+            assets.rs          embedded fonts, icons, and images
+            i18n.rs            reactive locale state
+            components/        view builders for each screen region
+                empty_state.rs drop zone and choose buttons
+                file_table.rs  file rows, sort, expansion, metadata diff
+                status_bar.rs  progress summary and settings button
+                settings_drawer.rs appearance, language, and preset toggles
+```
+
+## Architecture
+
+Data flows in one direction through the layers:
+
+```
+drag and drop / file dialog
+            |
+            v
+      intake classifier  (file_types, dir walk)
+            |
+            v
+      pipeline (bounded thread pool)
+            |
+            v
+   per-file cleaner (engine)  -->  outcome + before/after snapshots
+            |
+            v
+     event channel  -->  GPUI entity update  -->  render
+```
+
+`metaclean-core` has no dependency on GPUI. It owns every rule about which files are supported, how metadata is removed, how outcomes are classified, and how work is parallelized. `metaclean-app` owns presentation state only: it calls into the core, receives outcomes, and renders them.
+
+## Design decisions
+
+### Native engine first
+
+The app performs cleaning with pure Rust code paths: byte-level container walkers for JPEG, PNG, and WebP, and a document rewrite for PDF. This keeps startup fast, avoids spawning external processes, and allows the entire application to ship as one binary. Formats that need a different strategy are handled by a generic fallback that copies the file unchanged and reports `unchanged` (see the known limitations section of the README).
+
+### Copy mode is the default
+
+Cleaning writes to a separate output path, reopens the output to verify it parses, and only then publishes it. A failure is terminal for that file and never blocks the rest of the batch. The original source file is preserved on any error.
+
+### Concurrency
+
+`pipeline.rs` runs a fixed number of worker threads over an index-shared work queue. Each worker takes the next unclaimed index, processes the file, emits an event, and continues. Results are reassembled in input order. The default worker count equals the number of available CPU cores. Because each worker owns its file completely, there is no lock contention on the hot path; the only shared lock is the final result vector, touched once per file.
+
+### UI
+
+The interface is built directly from GPUI elements in `metaclean-app`. All colors, spacing, radii, and typography come from `theme.rs`. Views never hardcode color values; they call accessor methods on a `Theme` value that is resolved from the current appearance mode and accent color. Translating a view means calling `i18n::tr` with a key from the embedded locale files.
+
+### Assets
+
+Everything the interface needs at runtime is embedded with `include_bytes!` or `include_str!`. There is no runtime file lookup for fonts, icons, or translations, so the binary is identical in layout on every operating system.
+
+## Extending the project
+
+### Adding a supported file format
+
+1. Add the extension to the appropriate slice in `crates/metaclean-core/src/file_types.rs`.
+2. Add a static test asserting the extension resolves to the expected `FileCategory`.
+3. If the format needs a native cleaner, add a module under `crates/metaclean-core/src/engine/` that implements the cleaner function and register it in the engine dispatch.
+4. Add an end-to-end test next to the engine module that cleans a real fixture and asserts the removed fields.
+
+### Adding a UI string
+
+1. Add the key and English value to `crates/metaclean-core/assets/locales/en.json`.
+2. Add the same key to every other locale file. Temporary English fallback is supported by the lookup, but complete translations are preferred.
+3. Reference the key from the view with `i18n::tr`.
+
+### Adding a setting
+
+1. Add the field to `Settings` in `settings.rs` with a serde default.
+2. Update the defaults and validation tests.
+3. Add the toggle in `components/settings_drawer.rs`.
+4. Thread the field into `CleanRequest` in `outcome.rs` and use it in the engine.
+
+## Testing
+
+- Unit tests live next to the code they test in `#[cfg(test)]` modules.
+- End-to-end tests live in `crates/metaclean-core/tests/` and exercise the public API with deterministic fixtures and randomized inputs.
+- `make test` runs everything. A randomized test must assert an invariant, not a single fixed output.
+
+## Build modes
+
+Debug builds log diagnostics; release builds do not. The switch is `cfg!(debug_assertions)` and is read at compile time.
+
+## Secrets
+
+No secret is ever stored in the repository. Local overrides go into `.env`, which is ignored by git, and `.env.example` documents the available variables.
