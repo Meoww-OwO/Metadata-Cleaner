@@ -10,6 +10,10 @@ metaclean-core = { path = "../metaclean-core" }
 gpui.workspace = true
 gpui_platform.workspace = true
 
+[lib]
+name = "metaclean_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "metaclean"
 path = "src/main.rs"
