@@ -11,6 +11,9 @@ native engine parses and strips metadata from real container structures:
 - sample.png, orientation.png
 - sample.webp, webp_xmp.webp, webp_icc.webp, webp_alpha.webp, webp_animated.webp
 - sample.gif (GIF.gif from upstream)
+- sample.bmp (BMP.bmp from upstream)
+- sample.svg (XMP.svg from upstream)
+- sample.tif, multipage.tif
 - sample.heic, sips.avif (sample-sips.heic and sample-sips.avif from upstream)
 - sample.avif (grid-heifenc.avif from upstream)
 - sample.mp4, sample.mov (QuickTime.mov from upstream)

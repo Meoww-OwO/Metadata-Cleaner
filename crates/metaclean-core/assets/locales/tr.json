@@ -135,5 +135,9 @@
 	"settings.performance.auto": "Otomatik",
 	"settings.performance.threads": "{n} iş parçacığı",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Bu format için henüz yerel temizleyici yok; orijinal değiştirilmedi"
+	"outcome.unsupportedFormat": "Bu format için henüz yerel temizleyici yok; orijinal değiştirilmedi",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} i?leniyor",
+	"settings.accent.apply": "Uygula"
 }

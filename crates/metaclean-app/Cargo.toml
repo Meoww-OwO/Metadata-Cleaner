@@ -11,6 +11,9 @@ gpui.workspace = true
 gpui_platform.workspace = true
 parking_lot.workspace = true
 
+[features]
+test-support = ["gpui/test-support", "gpui_platform/test-support"]
+
 [lib]
 name = "metaclean_app"
 path = "src/lib.rs"

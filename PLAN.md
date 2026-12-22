@@ -38,18 +38,24 @@ Dense, ordered work list. Kept current with the implemented state.
   - [x] GIF (comment/plain-text/XMP/unknown app extensions, ICC optional).
   - [x] ISO BMFF (HEIC/HEIF/AVIF items via iinf/iloc/iref, MP4/MOV udta/meta/ilst, XMP uuid, QuickTime dates).
   - [x] PDF (info/catalog metadata rewrite, refuses encrypted documents).
-  - [ ] TIFF, RAW, AVI, WMV, SVG, BMP: refused with explicit unsupported outcome.
+  - [x] BMP (header/palette validation, strips trailing data after pixel array).
+  - [x] SVG (strips comments, XML metadata, title, and description nodes).
+  - [x] TIFF (endian-aware IFD rebuild, optional orientation/ICC/resolution preservation).
+  - [ ] RAW, AVI, WMV: refused with explicit unsupported outcome.
 - [x] `pipeline`: bounded concurrency worker pool, per-file outcome, progress events, cancellation.
 - [x] E2E tests: deterministic fixtures + randomized batches.
 
 ## 4. GPUI app crate
 
-- [x] `theme`: light/dark/system + custom accent color tokens.
-- [x] `assets`: embedded fonts, icons, brand mark.
-- [x] `components`: drop zone / empty state, file table with sort + expand + metadata diff, status bar, settings drawer, toast.
+- [x] `theme`: light/dark/system + custom accent color tokens, default `#007AFF` matching upstream.
+- [x] `assets`: embedded fonts, icons, brand mark; all SVG icons receive explicit tint colors.
+- [x] `components`: drop zone / empty state, file table with sort + expand + metadata diff + progress panel, status bar with spinner and sweep bar, settings drawer (appearance, accent swatches, hex input + Apply, presets + custom thread stepper, language menu, toggles), animated toast, drop overlay.
 - [x] `app state`: entity state, background tasks, file dialog, drag & drop, clipboard, reveal in file manager.
-- [x] Keyboard shortcuts (open files, open folder, close overlay, clear).
+- [x] Multi-drop: each drop starts an independent batch; all batches drain per tick and cancel together.
+- [x] Keyboard shortcuts (open files, open folder, close overlay, clear, HexField editing actions, Enter submits hex).
 - [x] Fix drawer click-through with `occlude()`.
+- [x] Hide terminal/console window on Windows launch.
+- [x] Screenshot harness (`tests/shots.rs`, `test-support` feature) renders 12 UI states for visual verification.
 
 ## 5. Cross-platform release engineering
 

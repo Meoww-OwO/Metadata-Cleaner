@@ -7,7 +7,7 @@ use metaclean_core::file_types::FileCategory;
 use metaclean_core::intake::{intake_paths, IntakeResult};
 use metaclean_core::outcome::{CleanOutcome, CleanRequest, ProcessingStatus};
 use metaclean_core::pipeline::{CancellationToken, Pipeline, PipelineConfig, PipelineEvent};
-use metaclean_core::settings::{save_settings, Settings};
+use metaclean_core::settings::{normalize_accent_color, save_settings, Settings};
 use parking_lot::Mutex;
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
@@ -17,20 +17,24 @@ use std::time::{Duration, Instant};
 
 use crate::assets::{BRAND_MARK_SVG, FONT_FAMILY, ICON_FOLDER, ICON_FILES, ICON_GEAR, ICON_PALETTE};
 use crate::components::empty_state::{render_empty_state, EmptyStateProps};
-use crate::components::file_table::{render_file_table, GroupNames, TableAction, TableCallback, TableLabels, TableProps};
+use crate::components::file_table::{render_file_table, GroupNames, TableAction, TableCallback, TableLabels, TableProgress, TableProps};
+use crate::components::hex_input::HexField;
 use crate::components::settings_drawer::{render_settings_drawer, SettingsAction, SettingsDrawerProps, SettingsLabels};
 use crate::components::status_bar::{render_status_bar, StatusBarProps};
-use crate::components::toast::render_toast;
+use crate::components::toast::{render_toast, ToastKind};
 use crate::i18n::{language_choices, I18n};
 use crate::rows::{format_elapsed, sort_rows, FileRow, SortState};
 use crate::theme::Theme;
 
-actions!(metaclean, [OpenFiles, OpenFolder, CloseOverlay, ClearFiles]);
+actions!(metaclean, [OpenFiles, OpenFolder, CloseOverlay, ClearFiles, SubmitHex]);
 
 pub const TICK_INTERVAL_MS: u64 = 33;
 pub const TOAST_DURATION_MS: u64 = 2400;
+pub const TOAST_ANIMATION_MS: u64 = 180;
 pub const DEFAULT_ROW_HEIGHT: f32 = 46.0;
 pub const BACKDROP_ALPHA: f32 = 0.42;
+pub const MAX_CUSTOM_THREADS: usize = 64;
+pub const MIN_CUSTOM_THREADS: usize = 1;
 pub const SHORTCUT_OPEN_FILES: &str = "PLATFORM-o";
 pub const SHORTCUT_OPEN_FOLDER: &str = "PLATFORM-shift-o";
 pub const SHORTCUT_CLOSE_OVERLAY: &str = "escape";
@@ -44,14 +48,34 @@ fn shortcut(template: &str) -> String
 
 pub fn default_key_bindings() -> Vec<KeyBinding>
 {
+    use crate::components::hex_input::{
+        Backspace as HexBackspace, Copy as HexCopy, Cut as HexCut, Delete as HexDelete, End as HexEnd, Home as HexHome, Left as HexLeft, Paste as HexPaste, Right as HexRight, SelectAll as HexSelectAll, SelectLeft as HexSelectLeft, SelectRight as HexSelectRight,
+    };
     let open_files: &'static str = Box::leak(shortcut(SHORTCUT_OPEN_FILES).into_boxed_str());
     let open_folder: &'static str = Box::leak(shortcut(SHORTCUT_OPEN_FOLDER).into_boxed_str());
     let clear_files: &'static str = Box::leak(shortcut(SHORTCUT_CLEAR_FILES).into_boxed_str());
+    let select_all: &'static str = Box::leak(shortcut("PLATFORM-a").into_boxed_str());
+    let paste: &'static str = Box::leak(shortcut("PLATFORM-v").into_boxed_str());
+    let copy: &'static str = Box::leak(shortcut("PLATFORM-c").into_boxed_str());
+    let cut: &'static str = Box::leak(shortcut("PLATFORM-x").into_boxed_str());
     vec![
         KeyBinding::new(open_files, OpenFiles, None),
         KeyBinding::new(open_folder, OpenFolder, None),
         KeyBinding::new(SHORTCUT_CLOSE_OVERLAY, CloseOverlay, Some("metaclean")),
         KeyBinding::new(clear_files, ClearFiles, Some("metaclean")),
+        KeyBinding::new("backspace", HexBackspace, Some("HexField")),
+        KeyBinding::new("delete", HexDelete, Some("HexField")),
+        KeyBinding::new("left", HexLeft, Some("HexField")),
+        KeyBinding::new("right", HexRight, Some("HexField")),
+        KeyBinding::new("shift-left", HexSelectLeft, Some("HexField")),
+        KeyBinding::new("shift-right", HexSelectRight, Some("HexField")),
+        KeyBinding::new(select_all, HexSelectAll, Some("HexField")),
+        KeyBinding::new("home", HexHome, Some("HexField")),
+        KeyBinding::new("end", HexEnd, Some("HexField")),
+        KeyBinding::new(paste, HexPaste, Some("HexField")),
+        KeyBinding::new(copy, HexCopy, Some("HexField")),
+        KeyBinding::new(cut, HexCut, Some("HexField")),
+        KeyBinding::new("enter", SubmitHex, Some("HexField")),
     ]
 }
 
@@ -60,6 +84,14 @@ struct PipelineEvents
 {
     events: VecDeque<PipelineEvent>,
     finished: bool,
+}
+
+struct ActiveBatch
+{
+    shared: Arc<Mutex<PipelineEvents>>,
+    ids: Vec<usize>,
+    token: CancellationToken,
+    remaining: usize,
 }
 
 pub struct MetaCleanApp
@@ -75,16 +107,20 @@ pub struct MetaCleanApp
     pub expanded_row: Option<usize>,
     pub show_settings: bool,
     pub show_language_menu: bool,
+    pub hex_input: gpui::Entity<HexField>,
+    pub hex_invalid: bool,
     pub drop_active: bool,
     toast_message: Option<SharedString>,
+    toast_kind: ToastKind,
     toast_at: Option<Instant>,
+    toast_serial: u64,
     running: bool,
-    batch_ids: Vec<usize>,
-    events: Option<Arc<Mutex<PipelineEvents>>>,
-    cancel_token: Option<CancellationToken>,
+    batches: Vec<ActiveBatch>,
     started_at: Option<Instant>,
     elapsed_secs: u64,
     finished_elapsed: Option<u64>,
+    completed_count: usize,
+    total_count: usize,
     ticker_active: bool,
     focus_handle: FocusHandle,
     last_directory: Option<PathBuf>,
@@ -103,6 +139,11 @@ impl MetaCleanApp
     pub fn new(settings: Settings, system_is_dark: bool, cx: &mut Context<Self>) -> Self
     {
         let i18n = I18n::new(&settings.language);
+        let theme = Theme::for_mode(settings.theme_mode, system_is_dark, Some(&settings.accent_color));
+        let hex_placeholder = i18n.tr("settings.accent.custom").into();
+        let hex_input = cx.new(|cx| HexField::new(theme, hex_placeholder, false, cx));
+        let accent = settings.accent_color.clone();
+        hex_input.update(cx, |field, cx| field.set_content(accent, cx));
         Self {
             settings,
             i18n,
@@ -115,16 +156,20 @@ impl MetaCleanApp
             expanded_row: None,
             show_settings: false,
             show_language_menu: false,
+            hex_input,
+            hex_invalid: false,
             drop_active: false,
             toast_message: None,
+            toast_kind: ToastKind::Info,
             toast_at: None,
+            toast_serial: 0,
             running: false,
-            batch_ids: Vec::new(),
-            events: None,
-            cancel_token: None,
+            batches: Vec::new(),
             started_at: None,
             elapsed_secs: 0,
             finished_elapsed: None,
+            completed_count: 0,
+            total_count: 0,
             ticker_active: false,
             focus_handle: cx.focus_handle(),
             last_directory: None,
@@ -136,10 +181,28 @@ impl MetaCleanApp
         Theme::for_mode(self.settings.theme_mode, self.system_is_dark, Some(&self.settings.accent_color))
     }
 
-    fn show_toast(&mut self, message: String)
+    pub fn clear_toast(&mut self)
     {
+        self.toast_message = None;
+        self.toast_at = None;
+        self.toast_serial += 1;
+    }
+
+    pub fn show_toast(&mut self, message: String)
+    {
+        self.show_toast_kind(message, ToastKind::Info);
+    }
+
+    pub fn show_toast_kind(&mut self, message: String, kind: ToastKind)
+    {
+        if message.trim().is_empty()
+        {
+            return;
+        }
         self.toast_message = Some(message.into());
+        self.toast_kind = kind;
         self.toast_at = Some(Instant::now());
+        self.toast_serial += 1;
     }
 
     fn reindex_rows(&mut self)
@@ -252,9 +315,10 @@ impl MetaCleanApp
     fn start_batch(&mut self, ids: Vec<usize>, cx: &mut Context<Self>)
     {
         let mut requests: Vec<CleanRequest> = Vec::with_capacity(ids.len());
-        for id in &ids
+        let mut batch_ids: Vec<usize> = Vec::with_capacity(ids.len());
+        for id in ids
         {
-            let Some(&position) = self.row_index.get(id) else
+            let Some(&position) = self.row_index.get(&id) else
             {
                 continue;
             };
@@ -268,6 +332,11 @@ impl MetaCleanApp
                 save_as_copy: self.settings.save_as_copy,
                 remove_xattrs: self.settings.remove_xattrs,
             });
+            batch_ids.push(id);
+            if let Some(row) = self.rows.get_mut(position)
+            {
+                row.status = ProcessingStatus::Reading;
+            }
         }
         if requests.is_empty()
         {
@@ -278,7 +347,8 @@ impl MetaCleanApp
         let done_events = Arc::clone(&shared);
         let token = CancellationToken::new();
         let worker_token = token.clone();
-        let worker_count = self.settings.concurrency.unwrap_or_else(|| PipelineConfig::auto().worker_count).max(1);
+        let worker_count = sanitize_concurrency(self.settings.concurrency).unwrap_or_else(|| self.auto_thread_count()).max(1);
+        self.total_count += requests.len();
         std::thread::spawn(move || {
             let pipeline = Pipeline::new(PipelineConfig { worker_count });
             pipeline.run(requests, metaclean_core::engine::clean_file, move |event| {
@@ -286,9 +356,7 @@ impl MetaCleanApp
             }, worker_token);
             done_events.lock().finished = true;
         });
-        self.events = Some(shared);
-        self.batch_ids = ids;
-        self.cancel_token = Some(token);
+        self.batches.push(ActiveBatch { shared, ids: batch_ids, token, remaining: 0 });
         self.running = true;
         if self.started_at.is_none()
         {
@@ -325,27 +393,41 @@ impl MetaCleanApp
 
     fn on_tick(&mut self, cx: &mut Context<Self>) -> bool
     {
-        let mut drained: Vec<PipelineEvent> = Vec::new();
-        let mut finished = false;
-        if let Some(shared) = &self.events
-        {
-            let mut guard = shared.lock();
-            drained.extend(guard.events.drain(..));
-            finished = guard.finished;
-        }
         let mut changed: Vec<usize> = Vec::new();
-        for event in drained
+        let mut finished_batches: Vec<usize> = Vec::new();
+        for batch_index in 0..self.batches.len()
         {
-            let Some(row_id) = self.batch_ids.get(event.index).copied() else
+            let mut drained: Vec<PipelineEvent> = Vec::new();
+            let finished;
             {
-                continue;
-            };
-            let Some(&position) = self.row_index.get(&row_id) else
+                let mut guard = self.batches[batch_index].shared.lock();
+                drained.extend(guard.events.drain(..));
+                finished = guard.finished;
+            }
+            for event in drained
             {
-                continue;
-            };
-            self.apply_outcome(position, event.outcome);
-            changed.push(position);
+                let Some(row_id) = self.batches[batch_index].ids.get(event.index).copied() else
+                {
+                    continue;
+                };
+                let Some(&position) = self.row_index.get(&row_id) else
+                {
+                    continue;
+                };
+                self.apply_outcome(position, event.outcome);
+                self.batches[batch_index].remaining += 1;
+                self.completed_count += 1;
+                changed.push(position);
+            }
+            let total = self.batches[batch_index].ids.len();
+            if finished && self.batches[batch_index].remaining >= total
+            {
+                finished_batches.push(batch_index);
+            }
+        }
+        for batch_index in finished_batches.into_iter().rev()
+        {
+            self.batches.remove(batch_index);
         }
         if !changed.is_empty()
         {
@@ -356,18 +438,12 @@ impl MetaCleanApp
             self.list_state.remeasure_items(first..last + 1);
             cx.notify();
         }
-        if finished && self.running
+        if self.running && self.batches.is_empty()
         {
-            let empty = self.events.as_ref().map(|shared| shared.lock().events.is_empty()).unwrap_or(true);
-            if empty
-            {
-                self.running = false;
-                self.finished_elapsed = self.started_at.map(|started| started.elapsed().as_secs());
-                self.elapsed_secs = self.finished_elapsed.unwrap_or(0);
-                self.events = None;
-                self.cancel_token = None;
-                cx.notify();
-            }
+            self.running = false;
+            self.finished_elapsed = self.started_at.map(|started| started.elapsed().as_secs());
+            self.elapsed_secs = self.finished_elapsed.unwrap_or(0);
+            cx.notify();
         }
         if self.running
             && let Some(started) = self.started_at
@@ -443,21 +519,20 @@ impl MetaCleanApp
 
     pub fn clear_files(&mut self, cx: &mut Context<Self>)
     {
-        if let Some(token) = &self.cancel_token
+        for batch in self.batches.drain(..)
         {
-            token.cancel();
+            batch.token.cancel();
         }
         self.rows.clear();
         self.row_index.clear();
         self.list_state.reset(0);
         self.expanded_row = None;
         self.running = false;
-        self.events = None;
-        self.cancel_token = None;
-        self.batch_ids.clear();
         self.started_at = None;
         self.elapsed_secs = 0;
         self.finished_elapsed = None;
+        self.completed_count = 0;
+        self.total_count = 0;
         cx.notify();
     }
 
@@ -476,7 +551,24 @@ impl MetaCleanApp
                 self.settings.theme_mode = mode;
             }
             SettingsAction::SetAccent(value) => {
-                self.settings.accent_color = value;
+                self.settings.accent_color = value.clone();
+                self.hex_invalid = false;
+                let normalized = normalize_accent_color(&value).unwrap_or(value);
+                self.hex_input.update(cx, |field, cx| field.set_content(normalized, cx));
+            }
+            SettingsAction::ApplyHex => {
+                let raw = self.hex_input.read(cx).content().to_string();
+                match normalize_accent_color(&raw)
+                {
+                    Some(normalized) => {
+                        self.settings.accent_color = normalized.clone();
+                        self.hex_invalid = false;
+                        self.hex_input.update(cx, |field, cx| field.set_content(normalized, cx));
+                    }
+                    None => {
+                        self.hex_invalid = true;
+                    }
+                }
             }
             SettingsAction::SetLanguage(code) => {
                 self.i18n.set_language(&code);
@@ -489,10 +581,21 @@ impl MetaCleanApp
             SettingsAction::ToggleSaveAsCopy => self.settings.save_as_copy = !self.settings.save_as_copy,
             SettingsAction::ToggleTimestamps => self.settings.preserve_timestamps = !self.settings.preserve_timestamps,
             SettingsAction::ToggleRemoveXattrs => self.settings.remove_xattrs = !self.settings.remove_xattrs,
-            SettingsAction::SetConcurrency(value) => self.settings.concurrency = value,
+            SettingsAction::SetConcurrency(value) => self.settings.concurrency = sanitize_concurrency(value),
+            SettingsAction::StepConcurrency(direction) => {
+                let current = self.settings.concurrency.unwrap_or_else(|| self.auto_thread_count()).max(MIN_CUSTOM_THREADS) as i32;
+                let next = (current + direction).clamp(MIN_CUSTOM_THREADS as i32, MAX_CUSTOM_THREADS as i32) as usize;
+                self.settings.concurrency = Some(next);
+            }
         }
+        self.settings.validate();
         let _ = save_settings(&self.settings);
         cx.notify();
+    }
+
+    pub fn auto_thread_count(&self) -> usize
+    {
+        PipelineConfig::auto().worker_count
     }
 
     fn settings_labels(&self) -> SettingsLabels
@@ -507,11 +610,13 @@ impl MetaCleanApp
             theme_dark: tr("themeDark"),
             accent: tr("settings.accent"),
             custom_color: tr("settings.accent.custom"),
+            apply: tr("settings.accent.apply"),
             language: tr("language"),
             language_system: tr("languageSystem"),
             performance: tr("settings.performance"),
             concurrency_auto: tr("settings.performance.auto"),
             concurrency_value: tr("settings.performance.threads"),
+            concurrency_custom: tr("settings.performance.custom"),
             preserve_orientation: (tr("settings.preserveOrientation.label"), tr("settings.preserveOrientation.description")),
             preserve_color_profile: (tr("settings.preserveColorProfile.label"), tr("settings.preserveColorProfile.description")),
             preserve_resolution: (tr("settings.preserveResolution.label"), tr("settings.preserveResolution.description")),
@@ -606,6 +711,23 @@ impl MetaCleanApp
         }
         else
         {
+            let total = self.rows.len();
+            let finished = self.rows.iter().filter(|row| row_is_finished(row)).count();
+            let processing = self.rows.iter().filter(|row| matches!(row.status, ProcessingStatus::Reading | ProcessingStatus::Processing)).count();
+            let cleaned = self.rows.iter().filter(|row| row.is_cleaned()).count();
+            let failed = self.rows.iter().filter(|row| row.status == ProcessingStatus::Error).count();
+            let progress = TableProgress {
+                total,
+                finished,
+                processing,
+                cleaned,
+                failed,
+                running: self.running,
+                drop_active: self.drop_active,
+                drop_label: self.i18n.tr("empty.dropActive").into(),
+                all_done_label: self.i18n.tr("statusBar.allDone").into(),
+                processing_label: self.i18n.tr("statusBar.processing").into(),
+            };
             render_file_table(TableProps {
                 theme: theme.clone(),
                 labels: self.table_labels(),
@@ -613,6 +735,7 @@ impl MetaCleanApp
                 sort: self.sort,
                 expanded_row: self.expanded_row,
                 list_state: self.list_state.clone(),
+                progress,
                 on_action: self.table_callback(cx),
             })
         }
@@ -629,8 +752,10 @@ impl Render for MetaCleanApp
         let status_bar = render_status_bar(StatusBarProps {
             theme: theme.clone(),
             summary,
+            hint: SharedString::from("Metaclean"),
             clear_label: self.i18n.tr("statusBar.clear").into(),
             settings_open: self.show_settings,
+            running: self.running,
             on_toggle_settings: Box::new(cx.listener(|this, _event, _window, cx| {
                 this.show_settings = !this.show_settings;
                 if !this.show_settings
@@ -673,6 +798,12 @@ impl Render for MetaCleanApp
                 cx.notify();
             }))
             .on_action(cx.listener(|this, _: &ClearFiles, _window, cx| this.clear_files(cx)))
+            .on_action(cx.listener(|this, _: &SubmitHex, _window, cx| {
+                if this.show_settings
+                {
+                    this.apply_action(SettingsAction::ApplyHex, cx);
+                }
+            }))
             .on_drop(cx.listener(|this, paths: &ExternalPaths, _window, cx| {
                 this.drop_active = false;
                 this.add_paths(paths.paths().to_vec(), cx);
@@ -696,7 +827,7 @@ impl Render for MetaCleanApp
                 style
             });
 
-        if let Some(toast) = render_toast(&theme, self.toast_message.clone())
+        if let Some(toast) = render_toast(&theme, self.toast_message.clone(), self.toast_kind, self.toast_serial)
         {
             root = root.child(toast);
         }
@@ -712,14 +843,17 @@ impl Render for MetaCleanApp
             let labels = self.settings_labels();
             let mut languages: Vec<(String, String)> = language_choices().into_iter().map(|choice| (choice.code, choice.native)).collect();
             languages.sort_by(|left, right| left.0.cmp(&right.0));
+            let hex_placeholder = self.i18n.tr("settings.accent.custom").into();
+            self.hex_input.update(cx, |field, _cx| field.set_theme(theme.clone(), self.hex_invalid));
+            self.hex_input.update(cx, |field, _cx| field.set_placeholder(hex_placeholder));
             let drawer = render_settings_drawer(SettingsDrawerProps {
                 theme: theme.clone(),
                 settings: self.settings.clone(),
                 labels,
                 is_mac: cfg!(target_os = "macos"),
                 language_menu_open: self.show_language_menu,
-                accent_menu_open: false,
                 languages,
+                hex_input: Some(self.hex_input.clone()),
                 on_action: action_cb,
             });
             let backdrop = div().id("settings-backdrop").absolute().top(px(0.0)).left(px(0.0)).right(px(0.0)).bottom(px(0.0)).bg(theme.backdrop.with_alpha(BACKDROP_ALPHA)).on_click(cx.listener(|this, _event, _window, cx| {
@@ -738,6 +872,15 @@ pub type DrawerActionCallback = Rc<dyn Fn(SettingsAction, &mut Window, &mut App)
 pub fn system_is_dark(window: &Window) -> bool
 {
     matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark)
+}
+
+pub fn sanitize_concurrency(value: Option<usize>) -> Option<usize>
+{
+    match value
+    {
+        Some(0) | None => None,
+        Some(threads) => Some(threads.min(MAX_CUSTOM_THREADS)),
+    }
 }
 
 pub fn file_category_label(category: Option<FileCategory>) -> &'static str

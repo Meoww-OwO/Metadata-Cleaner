@@ -135,5 +135,9 @@
 	"settings.performance.auto": "Automatski",
 	"settings.performance.threads": "{n} dretvi",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Ovaj format još nema izvorni čistač; original je nepromijenjen"
+	"outcome.unsupportedFormat": "Ovaj format još nema izvorni čistač; original je nepromijenjen",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} se obra?uje",
+	"settings.accent.apply": "Primijeni"
 }

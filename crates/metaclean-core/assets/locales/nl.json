@@ -135,5 +135,9 @@
 	"settings.performance.auto": "Automatisch",
 	"settings.performance.threads": "{n} threads",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Dit formaat heeft nog geen native cleaner; het origineel is ongewijzigd"
+	"outcome.unsupportedFormat": "Dit formaat heeft nog geen native cleaner; het origineel is ongewijzigd",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} bezig",
+	"settings.accent.apply": "Toepassen"
 }

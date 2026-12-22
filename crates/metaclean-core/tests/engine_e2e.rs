@@ -395,6 +395,103 @@ fn sanitize_bytes_is_idempotent_for_all_supported_fixtures()
 }
 
 #[test]
+fn bmp_inspect_and_clean_strip_trailing_data()
+{
+    let dir = workspace_dir("bmp-copy");
+    let source = dir.join("sample.bmp");
+    std::fs::copy(fixtures_dir().join("sample.bmp"), &source).expect("copy fixture");
+    let before = inspect_file(&source).expect("inspect before");
+    assert_eq!(before.tags.get("BMP:Width").map(String::as_str), Some("8"));
+    assert_eq!(before.tags.get("BMP:Height").map(String::as_str), Some("8"));
+    assert_eq!(before.tags.get("BMP:BitDepth").map(String::as_str), Some("8"));
+    let outcome = clean_file(&base_request(source.clone()));
+    assert!(matches!(outcome.status, ProcessingStatus::Complete | ProcessingStatus::NoMetadataFound), "error: {:?}", outcome.error);
+    let after = inspect_file(&source).expect("inspect after");
+    assert_eq!(after, before);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn svg_copy_clean_removes_metadata_title_desc_and_comments()
+{
+    let dir = workspace_dir("svg-copy");
+    let source = dir.join("sample.svg");
+    std::fs::copy(fixtures_dir().join("sample.svg"), &source).expect("copy fixture");
+    let original_bytes = std::fs::read(&source).expect("read original");
+    let before = inspect_file(&source).expect("inspect before");
+    assert!(before.tags.contains_key("SVG:Description"));
+    assert!(before.tags.contains_key("SVG:Metadata"));
+    assert!(before.tags.keys().any(|key| key.starts_with("XMP:")));
+    let outcome = clean_file(&base_request(source.clone()));
+    assert_eq!(outcome.status, ProcessingStatus::Complete, "error: {:?}", outcome.error);
+    assert_eq!(outcome.outcome_kind, Some(OutcomeKind::Cleaned));
+    assert!(outcome.removed_fields > 0);
+    let output = outcome.output_path.clone().expect("output path");
+    assert_eq!(output, dir.join("sample_cleaned.svg"));
+    assert_eq!(std::fs::read(&source).expect("read original after"), original_bytes);
+    let after = inspect_file(&output).expect("inspect output");
+    assert!(after.tags.is_empty(), "leftover: {:?}", after.tags);
+    let text = std::fs::read_to_string(&output).expect("read output");
+    assert!(!text.contains("<metadata"));
+    assert!(!text.contains("<desc"));
+    assert!(!text.contains("<!--"));
+    assert!(text.contains("<svg"));
+    let second = clean_file(&base_request(output));
+    assert_ne!(second.outcome_kind, Some(OutcomeKind::Cleaned));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn tiff_copy_clean_removes_metadata_for_sample_and_multipage()
+{
+    for name in ["sample.tif", "multipage.tif"]
+    {
+        let dir = workspace_dir(&format!("tiff-{}", name));
+        let source = dir.join(name);
+        std::fs::copy(fixtures_dir().join(name), &source).expect("copy fixture");
+        let original_bytes = std::fs::read(&source).expect("read original");
+        let before = inspect_file(&source).expect("inspect before");
+        assert!(before.tags.contains_key("TIFF:Make") || before.tags.contains_key("TIFF:Software") || before.tags.contains_key("TIFF:Artist"), "{} expected metadata: {:?}", name, before.tags);
+        let outcome = clean_file(&base_request(source.clone()));
+        assert_eq!(outcome.status, ProcessingStatus::Complete, "{} error: {:?}", name, outcome.error);
+        assert_eq!(outcome.outcome_kind, Some(OutcomeKind::Cleaned), "{}", name);
+        assert!(outcome.removed_fields > 0, "{}", name);
+        let output = outcome.output_path.clone().expect("output path");
+        assert_eq!(std::fs::read(&source).expect("read original after"), original_bytes);
+        let after = inspect_file(&output).expect("inspect output");
+        assert!(!after.tags.contains_key("TIFF:ImageDescription"));
+        assert!(!after.tags.contains_key("TIFF:Software"));
+        assert!(!after.tags.contains_key("TIFF:Artist"));
+        assert!(!after.tags.contains_key("TIFF:Copyright"));
+        assert!(!after.tags.contains_key("TIFF:GPSInfo"));
+        assert!(!after.tags.keys().any(|key| key.starts_with("EXIF:") || key.starts_with("GPS:")), "{} leftover: {:?}", name, after.tags);
+        assert!(after.tags.contains_key("TIFF:ImageWidth"));
+        assert!(after.tags.contains_key("TIFF:StripOffsets"));
+        let second = clean_file(&base_request(output));
+        assert_ne!(second.outcome_kind, Some(OutcomeKind::Cleaned), "{} not idempotent", name);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
+fn tiff_preserve_flags_keep_orientation_and_resolution()
+{
+    let dir = workspace_dir("tiff-preserve");
+    let source = dir.join("sample.tif");
+    std::fs::copy(fixtures_dir().join("sample.tif"), &source).expect("copy fixture");
+    let mut request = base_request(source);
+    request.preserve_resolution = true;
+    request.preserve_orientation = true;
+    let outcome = clean_file(&request);
+    assert_eq!(outcome.status, ProcessingStatus::Complete, "error: {:?}", outcome.error);
+    let after = inspect_file(outcome.output_path.as_ref().expect("output")).expect("inspect");
+    assert!(after.tags.contains_key("TIFF:XResolution"));
+    assert!(after.tags.contains_key("TIFF:YResolution"));
+    assert!(!after.tags.contains_key("TIFF:Software"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn computed_cleaned_path_matches_helper()
 {
     let dir = std::env::temp_dir().join("metaclean-e2e-helper-path");

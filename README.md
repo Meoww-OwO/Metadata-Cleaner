@@ -7,12 +7,12 @@ The application is inspired by the workflow of ExifCleaner, but it is an indepen
 ## Features
 
 - Batch cleaning of images, media files, and PDF documents.
-- Drag and drop for files and folders, with recursive folder scanning.
-- Bounded-concurrency worker pool that saturates available CPU cores.
+- Drag and drop for files and folders (multiple drops queue as parallel batches), with recursive folder scanning.
+- Bounded-concurrency worker pool that saturates available CPU cores, with a custom thread count option.
 - Copy mode (originals stay untouched) and overwrite mode.
 - Optional preservation of orientation, color profile, resolution, and timestamps.
 - Before/after metadata inspection for every processed file.
-- Light, dark, and system appearance with a custom accent color.
+- Light, dark, and system appearance with a custom accent color, including a hex input next to color swatches.
 - 26 interface languages, switchable without restarting.
 - No network access, no telemetry.
 
@@ -20,11 +20,13 @@ The application is inspired by the workflow of ExifCleaner, but it is an indepen
 
 Native cleaning is implemented in Rust for:
 
-- Images: jpg, jpeg, png, webp, gif, heic, heif, avif.
+- Images: jpg, jpeg, png, webp, gif, heic, heif, avif, tiff, tif, bmp, svg.
 - Media: mp4, mov, m4a, m4v, 3gp.
 - Documents: pdf.
 
-Files with other extensions (tiff, raw formats, bmp, svg, avi, wmv, and so on) are refused with an explicit "unsupported" outcome and are left untouched. No external tools are bundled or invoked.
+For BMP, trailing data after the pixel array is removed. For SVG, comments, XML metadata, title, and description nodes are stripped. For TIFF, IFD entries are rebuilt endian-aware with orientation, color profile, and resolution preservation.
+
+Files with other extensions (raw formats, avi, wmv, and so on) are refused with an explicit "unsupported" outcome and are left untouched. No external tools are bundled or invoked.
 
 ## Requirements
 

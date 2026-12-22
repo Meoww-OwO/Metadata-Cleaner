@@ -135,5 +135,9 @@
 	"settings.performance.auto": "自動",
 	"settings.performance.threads": "{n} スレッド",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "この形式にはまだネイティブクリーナーがありません。元のファイルは変更されていません"
+	"outcome.unsupportedFormat": "この形式にはまだネイティブクリーナーがありません。元のファイルは変更されていません",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} ?????",
+	"settings.accent.apply": "??"
 }

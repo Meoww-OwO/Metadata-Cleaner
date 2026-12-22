@@ -12,8 +12,31 @@ const INITIAL_HEIGHT: f32 = 680.0;
 const MIN_WIDTH: f32 = 640.0;
 const MIN_HEIGHT: f32 = 480.0;
 
+#[cfg(target_os = "windows")]
+fn hide_console_window()
+{
+    const SW_HIDE: i32 = 0;
+    unsafe extern "system" {
+        fn GetConsoleWindow() -> *mut core::ffi::c_void;
+        fn ShowWindow(window: *mut core::ffi::c_void, command: i32) -> i32;
+    }
+    let handle = unsafe { GetConsoleWindow() };
+    if !handle.is_null()
+    {
+        unsafe {
+            ShowWindow(handle, SW_HIDE);
+        }
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn hide_console_window()
+{
+}
+
 fn main()
 {
+    hide_console_window();
     let initial_paths: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).filter(|path| path.exists()).collect();
     application().with_quit_mode(QuitMode::LastWindowClosed).run(move |cx: &mut App| {
         cx.set_app_identity(APP_IDENTITY, WINDOW_TITLE);

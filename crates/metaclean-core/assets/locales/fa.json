@@ -135,5 +135,9 @@
 	"settings.performance.auto": "خودکار",
 	"settings.performance.threads": "{n} رشته",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "این قالب هنوز پاک‌کننده بومی ندارد؛ فایل اصلی بدون تغییر ماند"
+	"outcome.unsupportedFormat": "این قالب هنوز پاک‌کننده بومی ندارد؛ فایل اصلی بدون تغییر ماند",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} ?? ??? ??????",
+	"settings.accent.apply": "?????"
 }
