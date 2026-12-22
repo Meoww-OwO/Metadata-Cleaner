@@ -56,6 +56,12 @@ Dense, ordered work list. Kept current with the implemented state.
 - [x] Fix drawer click-through with `occlude()`.
 - [x] Hide terminal/console window on Windows launch.
 - [x] Screenshot harness (`tests/shots.rs`, `test-support` feature) renders 12 UI states for visual verification.
+- [x] Brand mark redrawn from the upstream ExifCleaner broom symbol with light/dark SVG variants.
+- [x] Application icon (broom in teal circle) embedded as window icon on Linux and resource ID 1 on Windows.
+- [x] Theme palette derived from a neutral base plus the active accent; dark background follows the accent.
+- [x] Settings drawer anchored to the right edge with `ease_out_quint` slide animation.
+- [x] Hex input updates the accent live as valid colors are typed; invalid input reverts on close.
+- [x] All em dashes in locale strings replaced with ASCII hyphens.
 
 ## 5. Cross-platform release engineering
 

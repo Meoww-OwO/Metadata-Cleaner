@@ -60,7 +60,7 @@
 	"intake.dropZone": "Bestandsdropzone",
 	"intake.unsupportedSkipped": "{count} niet-ondersteunde bestanden overgeslagen",
 	"intake.foldersUnreadable": "{count} mappen konden niet worden gelezen",
-	"intake.outputCopy": "Er worden opgeschoonde kopieën gemaakt — originelen blijven onaangeroerd.",
+	"intake.outputCopy": "Er worden opgeschoonde kopieën gemaakt - originelen blijven onaangeroerd.",
 	"intake.outputOverwrite": "Bestanden worden op hun huidige locatie opgeschoond.",
 	"menu.app.settings": "Instellingen",
 	"appearance": "Weergave",

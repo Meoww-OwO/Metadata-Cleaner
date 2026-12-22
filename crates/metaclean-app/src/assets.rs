@@ -5,7 +5,19 @@ pub const FONT_BOLD: &[u8] = include_bytes!("../assets/fonts/Inter-Bold.ttf");
 
 pub const FONT_FAMILY: &str = "Inter";
 
-pub const BRAND_MARK_SVG: &str = include_str!("../assets/brand/metaclean-mark.svg");
+pub const BRAND_MARK_SVG: &str = include_str!("../assets/brand/metaclean-symbol-dark.svg");
+pub const BRAND_MARK_LIGHT_SVG: &str = include_str!("../assets/brand/metaclean-symbol-light.svg");
+
+pub const APP_ICON_PNG: &[u8] = include_bytes!("../assets/icons/app-icon.png");
+pub const APP_ICON_ICO: &[u8] = include_bytes!("../assets/icons/app-icon.ico");
+
+pub const BRAND_STRONG: &str = "#0D9488";
+pub const BRAND_STRONG_DARK: &str = "#5EEAD4";
+pub const BRAND_WARM: &str = "#F8D057";
+pub const BRAND_WARM_DARK: &str = "#F2B55A";
+pub const BRAND_ACCENT: &str = "#E97043";
+pub const BRAND_ACCENT_DARK: &str = "#A15439";
+pub const BRAND_HIGHLIGHT: &str = "#FFFFFF";
 
 pub const ICON_GEAR: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>";
 
@@ -93,6 +105,15 @@ mod tests
     {
         assert!(BRAND_MARK_SVG.contains("<svg"));
         assert!(BRAND_MARK_SVG.contains("</svg>"));
+        assert!(BRAND_MARK_LIGHT_SVG.contains("<svg"));
+        assert!(BRAND_MARK_LIGHT_SVG.contains("</svg>"));
+    }
+
+    #[test]
+    fn app_icon_assets_are_embedded()
+    {
+        assert_eq!(&APP_ICON_PNG[0..8], &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]);
+        assert_eq!(&APP_ICON_ICO[0..4], &[0x00, 0x00, 0x01, 0x00]);
     }
 
     #[test]

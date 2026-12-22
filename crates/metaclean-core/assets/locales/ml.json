@@ -60,7 +60,7 @@
 	"intake.dropZone": "ഫയൽ ഇടാനുള്ള സ്ഥലം",
 	"intake.unsupportedSkipped": "പിന്തുണയില്ലാത്ത {count} ഫയലുകൾ ഒഴിവാക്കി",
 	"intake.foldersUnreadable": "{count} ഫോൾഡറുകൾ വായിക്കാനായില്ല",
-	"intake.outputCopy": "വൃത്തിയാക്കിയ പകർപ്പുകൾ സൃഷ്ടിക്കും — യഥാർത്ഥ ഫയലുകൾ മാറ്റമില്ലാതെ തുടരും.",
+	"intake.outputCopy": "വൃത്തിയാക്കിയ പകർപ്പുകൾ സൃഷ്ടിക്കും - യഥാർത്ഥ ഫയലുകൾ മാറ്റമില്ലാതെ തുടരും.",
 	"intake.outputOverwrite": "ഫയലുകൾ അതേ സ്ഥാനത്ത് വൃത്തിയാക്കും.",
 	"menu.app.settings": "ക്രമീകരണങ്ങൾ",
 	"appearance": "രൂപഭാവം",

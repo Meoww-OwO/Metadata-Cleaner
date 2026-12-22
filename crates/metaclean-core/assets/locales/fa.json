@@ -60,7 +60,7 @@
 	"intake.dropZone": "ناحیهٔ رها کردن فایل",
 	"intake.unsupportedSkipped": "{count} فایل پشتیبانی‌نشده نادیده گرفته شد",
 	"intake.foldersUnreadable": "{count} پوشه قابل خواندن نبود",
-	"intake.outputCopy": "نسخه‌های پاک‌سازی‌شده ایجاد می‌شوند — فایل‌های اصلی دست‌نخورده می‌مانند.",
+	"intake.outputCopy": "نسخه‌های پاک‌سازی‌شده ایجاد می‌شوند - فایل‌های اصلی دست‌نخورده می‌مانند.",
 	"intake.outputOverwrite": "فایل‌ها در جای خود پاک‌سازی می‌شوند.",
 	"menu.app.settings": "تنظیمات",
 	"appearance": "ظاهر",

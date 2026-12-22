@@ -39,7 +39,13 @@ fn fixture_paths(dir: &Path) -> Vec<PathBuf>
 fn save_frame(cx: &mut gpui::AsyncApp, handle: gpui::AnyWindowHandle, name: &str)
 {
     cx.update(|cx| cx.refresh_windows());
-    wait(350);
+    for _ in 0..2
+    {
+        let _ = cx.update_window(handle, |_, window, cx| {
+            window.draw(cx).clear(cx);
+        });
+    }
+    wait(400);
     for _ in 0..2
     {
         let _ = cx.update_window(handle, |_, window, cx| {

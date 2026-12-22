@@ -60,7 +60,7 @@
 	"intake.dropZone": "Dosya bırakma alanı",
 	"intake.unsupportedSkipped": "Desteklenmeyen {count} dosya atlandı",
 	"intake.foldersUnreadable": "{count} klasör okunamadı",
-	"intake.outputCopy": "Temizlenmiş kopyalar oluşturulacak — orijinaller değişmeden kalacak.",
+	"intake.outputCopy": "Temizlenmiş kopyalar oluşturulacak - orijinaller değişmeden kalacak.",
 	"intake.outputOverwrite": "Dosyalar yerinde temizlenecek.",
 	"menu.app.settings": "Ayarlar",
 	"appearance": "Görünüm",

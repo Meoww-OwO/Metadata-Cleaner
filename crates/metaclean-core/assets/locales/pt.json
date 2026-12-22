@@ -10,7 +10,7 @@
 	"intake.dropZone": "Área para largar ficheiros",
 	"intake.unsupportedSkipped": "Foram ignorados {count} ficheiros não suportados",
 	"intake.foldersUnreadable": "Não foi possível ler {count} pastas",
-	"intake.outputCopy": "Serão criadas cópias limpas — os originais permanecem intactos.",
+	"intake.outputCopy": "Serão criadas cópias limpas - os originais permanecem intactos.",
 	"intake.outputOverwrite": "Os ficheiros serão limpos no local.",
 	"table.header.filename": "Ficheiros selecionados",
 	"table.header.exif-before": "N.º de metadados EXIF antes",

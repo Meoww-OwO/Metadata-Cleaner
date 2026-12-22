@@ -60,7 +60,7 @@
 	"intake.dropZone": "Область перетягування файлів",
 	"intake.unsupportedSkipped": "Пропущено непідтримуваних файлів: {count}",
 	"intake.foldersUnreadable": "Не вдалося прочитати папки: {count}",
-	"intake.outputCopy": "Буде створено очищені копії — оригінали залишаться без змін.",
+	"intake.outputCopy": "Буде створено очищені копії - оригінали залишаться без змін.",
 	"intake.outputOverwrite": "Файли буде очищено на місці.",
 	"menu.app.settings": "Налаштування",
 	"appearance": "Вигляд",

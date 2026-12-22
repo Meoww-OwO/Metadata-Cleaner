@@ -101,7 +101,7 @@
 	"intake.dropZone": "Zonă de plasare a fișierelor",
 	"intake.unsupportedSkipped": "Fișiere neacceptate omise: {count}",
 	"intake.foldersUnreadable": "Dosare care nu au putut fi citite: {count}",
-	"intake.outputCopy": "Vor fi create copii curățate — originalele rămân neatinse.",
+	"intake.outputCopy": "Vor fi create copii curățate - originalele rămân neatinse.",
 	"intake.outputOverwrite": "Fișierele vor fi curățate pe loc.",
 	"settings.close": "Închide setările",
 	"settings.preserveOrientation.label": "Păstrează orientarea",

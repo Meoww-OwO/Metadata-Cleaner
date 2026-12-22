@@ -101,7 +101,7 @@
 	"intake.dropZone": "File drop zone",
 	"intake.unsupportedSkipped": "{count} unsupported files skipped",
 	"intake.foldersUnreadable": "{count} folders couldn't be read",
-	"intake.outputCopy": "Cleaned copies will be created — originals stay untouched.",
+	"intake.outputCopy": "Cleaned copies will be created - originals stay untouched.",
 	"intake.outputOverwrite": "Files will be cleaned in place.",
 	"settings.close": "Close settings",
 	"settings.preserveOrientation.label": "Preserve orientation",

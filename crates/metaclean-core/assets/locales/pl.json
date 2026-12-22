@@ -60,7 +60,7 @@
 	"intake.dropZone": "Obszar upuszczania plików",
 	"intake.unsupportedSkipped": "Pominięto {count} nieobsługiwanych plików",
 	"intake.foldersUnreadable": "Nie można odczytać {count} folderów",
-	"intake.outputCopy": "Zostaną utworzone wyczyszczone kopie — oryginały pozostaną nienaruszone.",
+	"intake.outputCopy": "Zostaną utworzone wyczyszczone kopie - oryginały pozostaną nienaruszone.",
 	"intake.outputOverwrite": "Pliki zostaną wyczyszczone w miejscu.",
 	"menu.app.settings": "Ustawienia",
 	"appearance": "Wygląd",

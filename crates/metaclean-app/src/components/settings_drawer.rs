@@ -33,8 +33,8 @@ pub const SWATCH_SIZE: f32 = 24.0;
 pub const SWATCH_RING: f32 = 30.0;
 pub const STEP_BUTTON_SIZE: f32 = 30.0;
 pub const MAX_THREADS: usize = 64;
-pub const HEX_APPLY_WIDTH: f32 = 64.0;
-pub const HEX_INPUT_WIDTH: f32 = 76.0;
+pub const HEX_APPLY_WIDTH: f32 = 56.0;
+pub const HEX_INPUT_WIDTH: f32 = 64.0;
 
 pub struct SettingsDrawerProps
 {
@@ -108,7 +108,7 @@ pub fn render_settings_drawer(props: SettingsDrawerProps) -> AnyElement
     let body = div().flex_1().flex().flex_col().gap(px(14.0)).pt(px(6.0)).child(appearance).child(accent).child(language).child(performance).child(toggles);
     let slide = Animation::new(Duration::from_millis(DRAWER_SLIDE_MS)).with_easing(gpui::ease_out_quint());
     let panel = div().id("settings-panel").absolute().top(px(0.0)).right(px(0.0)).bottom(px(0.0)).w(px(DRAWER_WIDTH)).flex().flex_col().bg(theme.background.to_hsla()).border_l_1().border_color(theme.border.to_hsla()).font_family(FONT_FAMILY).child(header).child(div().id("settings-scroll").flex_1().overflow_y_scroll().child(body)).occlude();
-    panel.with_animation("settings-panel-slide", slide, |panel, delta| panel.left(px(DRAWER_WIDTH * (1.0 - delta)))).into_any_element()
+    panel.with_animation("settings-panel-slide", slide, |panel, delta| panel.right(px(-DRAWER_WIDTH * (1.0 - delta)))).into_any_element()
 }
 
 fn clone_action(on_action: &ActionCallback, action: SettingsAction) -> impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static
@@ -169,7 +169,7 @@ fn render_accent(theme: &Theme, props: &SettingsDrawerProps, on_action: &ActionC
             let apply_hover = theme.action_hover.to_hsla();
             div().flex().flex_row().items_center().gap(px(6.0)).flex_1().min_w(px(0.0))
                 .child(div().flex_1().min_w(px(HEX_INPUT_WIDTH)).child(hex_input))
-                .child(div().id("hex-apply").flex().items_center().justify_center().h(px(30.0)).w(px(HEX_APPLY_WIDTH)).rounded(px(8.0)).cursor_pointer().bg(apply_bg).text_color(apply_fg).text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).child(apply_label).hover(move |style| style.bg(apply_hover)).on_click(apply_cb))
+                .child(div().id("hex-apply").flex().flex_none().items_center().justify_center().h(px(30.0)).w(px(HEX_APPLY_WIDTH)).rounded(px(8.0)).cursor_pointer().bg(apply_bg).text_color(apply_fg).text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).child(apply_label).hover(move |style| style.bg(apply_hover)).on_click(apply_cb))
                 .into_any_element()
         }
         else

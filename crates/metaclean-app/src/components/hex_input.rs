@@ -16,6 +16,7 @@ pub const HEX_FIELD_PADDING_X: f32 = 8.0;
 pub const HEX_FIELD_FONT_SIZE: f32 = 12.0;
 const CURSOR_WIDTH: f32 = 1.5;
 const SELECTION_ALPHA: f32 = 0.28;
+pub type HexChangeCallback = Box<dyn Fn(SharedString, &mut Window, &mut App) + 'static>;
 
 pub struct HexFieldProps
 {
@@ -34,6 +35,7 @@ pub struct HexField
     invalid: bool,
     placeholder: SharedString,
     theme: Theme,
+    on_change: Option<HexChangeCallback>,
 }
 
 impl HexField
@@ -49,12 +51,26 @@ impl HexField
             invalid,
             placeholder,
             theme,
+            on_change: None,
         }
     }
 
     pub fn content(&self) -> &str
     {
         &self.content
+    }
+
+    pub fn set_on_change(&mut self, callback: impl Fn(SharedString, &mut Window, &mut App) + 'static)
+    {
+        self.on_change = Some(Box::new(callback));
+    }
+
+    fn notify_change(&self, window: &mut Window, cx: &mut Context<Self>)
+    {
+        if let Some(callback) = self.on_change.as_ref()
+        {
+            callback(self.content.clone(), window, cx);
+        }
     }
 
     pub fn set_content(&mut self, value: impl Into<SharedString>, cx: &mut Context<Self>)
@@ -80,6 +96,14 @@ impl HexField
     pub fn set_placeholder(&mut self, placeholder: SharedString)
     {
         self.placeholder = placeholder;
+    }
+
+    pub fn select_all(&mut self, window: &mut Window, cx: &mut Context<Self>)
+    {
+        self.selected_range = 0..self.content.len();
+        self.selection_reversed = false;
+        window.notify_text_selection_changed(&self.focus_handle);
+        cx.notify();
     }
 
     fn cursor_offset(&self) -> usize
@@ -246,10 +270,7 @@ impl HexField
 
     fn select_all_action(&mut self, _: &SelectAll, window: &mut Window, cx: &mut Context<Self>)
     {
-        self.selected_range = 0..self.content.len();
-        self.selection_reversed = false;
-        window.notify_text_selection_changed(&self.focus_handle);
-        cx.notify();
+        self.select_all(window, cx);
     }
 
     fn home_action(&mut self, _: &Home, window: &mut Window, cx: &mut Context<Self>)
@@ -317,6 +338,11 @@ pub fn is_valid_content(value: &str) -> bool
     value.chars().all(is_allowed_char)
 }
 
+pub fn content_changed(previous: &str, next: &str) -> bool
+{
+    previous != next
+}
+
 impl Focusable for HexField
 {
     fn focus_handle(&self, _cx: &App) -> FocusHandle
@@ -354,12 +380,18 @@ impl EntityInputHandler for HexField
     fn replace_text_in_range(&mut self, range_utf16: Option<Range<usize>>, new_text: &str, window: &mut Window, cx: &mut Context<Self>)
     {
         let range = range_utf16.as_ref().map(|value| self.range_from_utf16(value)).or(self.marked_range.clone()).unwrap_or(self.selected_range.clone());
+        let previous = self.content.clone();
         let (content, cursor) = apply_hex_edit(&self.content, range, new_text);
+        let changed = content_changed(&previous, &content);
         self.content = content.into();
         self.selected_range = cursor..cursor;
         self.selection_reversed = false;
         self.marked_range.take();
         window.notify_text_input_changed(&self.focus_handle);
+        if changed
+        {
+            self.notify_change(window, cx);
+        }
         cx.notify();
     }
 
@@ -593,5 +625,12 @@ mod tests
         assert!(is_valid_content(""));
         assert!(!is_valid_content("#007AGF"));
         assert!(!is_valid_content("blue"));
+    }
+
+    #[test]
+    fn detects_content_changes()
+    {
+        assert!(!content_changed("#007AFF", "#007AFF"));
+        assert!(content_changed("#007AFF", "#007AFFF"));
     }
 }

@@ -60,7 +60,7 @@
 	"intake.dropZone": "Oblast pro přetažení souborů",
 	"intake.unsupportedSkipped": "Přeskočeno {count} nepodporovaných souborů",
 	"intake.foldersUnreadable": "Nelze přečíst {count} složek",
-	"intake.outputCopy": "Budou vytvořeny vyčištěné kopie — originály zůstanou nedotčené.",
+	"intake.outputCopy": "Budou vytvořeny vyčištěné kopie - originály zůstanou nedotčené.",
 	"intake.outputOverwrite": "Soubory budou vyčištěny na místě.",
 	"menu.app.settings": "Nastavení",
 	"appearance": "Vzhled",

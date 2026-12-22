@@ -29,6 +29,29 @@ fn hide_console_window()
     }
 }
 
+#[cfg(target_os = "linux")]
+fn with_window_icon(mut options: WindowOptions) -> WindowOptions
+{
+    use metaclean_app::assets::APP_ICON_PNG;
+    use std::sync::Arc;
+    if let Ok(decoded) = image::load_from_memory(APP_ICON_PNG)
+    {
+        let rgba = decoded.to_rgba8();
+        let (width, height) = rgba.dimensions();
+        if let Some(buffer) = image::RgbaImage::from_raw(width, height, rgba.into_raw())
+        {
+            options.icon = Some(Arc::new(buffer));
+        }
+    }
+    options
+}
+
+#[cfg(not(target_os = "linux"))]
+fn with_window_icon(options: WindowOptions) -> WindowOptions
+{
+    options
+}
+
 #[cfg(not(target_os = "windows"))]
 fn hide_console_window()
 {
@@ -51,6 +74,7 @@ fn main()
             window_decorations: Some(WindowDecorations::Client),
             ..Default::default()
         };
+        let options = with_window_icon(options);
         let paths_for_window = initial_paths.clone();
         cx.open_window(options, move |window, cx| {
             let dark = system_is_dark(window);

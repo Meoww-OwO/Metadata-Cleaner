@@ -1,3 +1,4 @@
+pub mod brand_mark;
 pub mod empty_state;
 pub mod file_table;
 pub mod hex_input;

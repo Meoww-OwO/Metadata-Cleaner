@@ -60,7 +60,7 @@
 	"intake.dropZone": "Area di rilascio file",
 	"intake.unsupportedSkipped": "{count} file non supportati ignorati",
 	"intake.foldersUnreadable": "Impossibile leggere {count} cartelle",
-	"intake.outputCopy": "Verranno create copie pulite — gli originali resteranno intatti.",
+	"intake.outputCopy": "Verranno create copie pulite - gli originali resteranno intatti.",
 	"intake.outputOverwrite": "I file verranno puliti sul posto.",
 	"menu.app.settings": "Impostazioni",
 	"appearance": "Aspetto",

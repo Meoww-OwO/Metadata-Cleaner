@@ -60,7 +60,7 @@
 	"intake.dropZone": "Vùng thả tệp",
 	"intake.unsupportedSkipped": "Đã bỏ qua {count} tệp không được hỗ trợ",
 	"intake.foldersUnreadable": "Không thể đọc {count} thư mục",
-	"intake.outputCopy": "Các bản sao đã làm sạch sẽ được tạo — tệp gốc không bị thay đổi.",
+	"intake.outputCopy": "Các bản sao đã làm sạch sẽ được tạo - tệp gốc không bị thay đổi.",
 	"intake.outputOverwrite": "Các tệp sẽ được làm sạch tại chỗ.",
 	"menu.app.settings": "Cài đặt",
 	"appearance": "Giao diện",

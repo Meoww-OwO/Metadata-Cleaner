@@ -60,7 +60,7 @@
 	"intake.dropZone": "Área para soltar arquivos",
 	"intake.unsupportedSkipped": "{count} arquivos não compatíveis ignorados",
 	"intake.foldersUnreadable": "Não foi possível ler {count} pastas",
-	"intake.outputCopy": "Cópias limpas serão criadas — os originais permanecerão intactos.",
+	"intake.outputCopy": "Cópias limpas serão criadas - os originais permanecerão intactos.",
 	"intake.outputOverwrite": "Os arquivos serão limpos no local.",
 	"menu.app.settings": "Configurações",
 	"appearance": "Aparência",
