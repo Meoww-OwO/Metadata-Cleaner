@@ -4,7 +4,6 @@ License: MIT
 URL: https://github.com/Meoww-OwO/Metadata-Cleaner
 Source0: %{name}-%{version}.tar.gz
 BuildArch: x86_64
-Requires: fontconfig libxkbcommon libxcb wayland-libs-client
 
 %description
 Metaclean is a native desktop application that removes metadata from images, media files, and PDF documents. It is built with Rust and GPUI and ships as a single self-contained binary.
