@@ -144,6 +144,14 @@ impl MetaCleanApp
         let hex_input = cx.new(|cx| HexField::new(theme, hex_placeholder, false, cx));
         let accent = settings.accent_color.clone();
         hex_input.update(cx, |field, cx| field.set_content(accent, cx));
+        let app_entity = cx.entity().downgrade();
+        hex_input.update(cx, |field, _cx| {
+            field.set_on_change(move |value, _window, cx| {
+                let text = value.to_string();
+                let entity = app_entity.clone();
+                let _ = entity.update(cx, |this, cx| this.apply_hex_live(&text, cx));
+            });
+        });
         Self {
             settings,
             i18n,
@@ -536,6 +544,32 @@ impl MetaCleanApp
         cx.notify();
     }
 
+    pub fn apply_hex_live(&mut self, text: &str, cx: &mut Context<Self>)
+    {
+        let trimmed = text.trim();
+        if trimmed.is_empty()
+        {
+            self.hex_invalid = false;
+            cx.notify();
+            return;
+        }
+        match normalize_accent_color(trimmed)
+        {
+            Some(normalized) => {
+                self.hex_invalid = false;
+                if self.settings.accent_color != normalized
+                {
+                    self.settings.accent_color = normalized;
+                    let _ = save_settings(&self.settings);
+                }
+            }
+            None => {
+                self.hex_invalid = true;
+            }
+        }
+        cx.notify();
+    }
+
     pub fn apply_action(&mut self, action: SettingsAction, cx: &mut Context<Self>)
     {
         match action
@@ -543,6 +577,12 @@ impl MetaCleanApp
             SettingsAction::Close => {
                 self.show_settings = false;
                 self.show_language_menu = false;
+                if self.hex_invalid
+                {
+                    self.hex_invalid = false;
+                    let accent = self.settings.accent_color.clone();
+                    self.hex_input.update(cx, |field, cx| field.set_content(accent, cx));
+                }
             }
             SettingsAction::ToggleLanguageMenu => {
                 self.show_language_menu = !self.show_language_menu;

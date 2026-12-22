@@ -60,7 +60,7 @@
 	"intake.dropZone": "Fájlledobási terület",
 	"intake.unsupportedSkipped": "{count} nem támogatott fájl kihagyva",
 	"intake.foldersUnreadable": "{count} mappa nem olvasható",
-	"intake.outputCopy": "Tisztított másolatok készülnek — az eredetik érintetlenek maradnak.",
+	"intake.outputCopy": "Tisztított másolatok készülnek - az eredetik érintetlenek maradnak.",
 	"intake.outputOverwrite": "A fájlok helyben lesznek megtisztítva.",
 	"menu.app.settings": "Beállítások",
 	"appearance": "Megjelenés",

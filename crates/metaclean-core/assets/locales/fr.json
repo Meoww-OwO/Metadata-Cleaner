@@ -83,7 +83,7 @@
 	"intake.dropZone": "Zone de dépôt de fichiers",
 	"intake.unsupportedSkipped": "{count} fichiers non pris en charge ignorés",
 	"intake.foldersUnreadable": "Impossible de lire {count} dossiers",
-	"intake.outputCopy": "Des copies nettoyées seront créées — les originaux resteront intacts.",
+	"intake.outputCopy": "Des copies nettoyées seront créées - les originaux resteront intacts.",
 	"intake.outputOverwrite": "Les fichiers seront nettoyés sur place.",
 	"status.pending": "En attente",
 	"status.error": "Erreur",

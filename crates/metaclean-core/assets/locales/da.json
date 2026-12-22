@@ -60,7 +60,7 @@
 	"intake.dropZone": "Område til at slippe filer",
 	"intake.unsupportedSkipped": "{count} ikke-understøttede filer blev sprunget over",
 	"intake.foldersUnreadable": "{count} mapper kunne ikke læses",
-	"intake.outputCopy": "Der oprettes rensede kopier — originalerne forbliver urørte.",
+	"intake.outputCopy": "Der oprettes rensede kopier - originalerne forbliver urørte.",
 	"intake.outputOverwrite": "Filerne renses på stedet.",
 	"menu.app.settings": "Indstillinger",
 	"appearance": "Udseende",

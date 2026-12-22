@@ -60,7 +60,7 @@
 	"intake.dropZone": "Područje za ispuštanje datoteka",
 	"intake.unsupportedSkipped": "Preskočeno je {count} nepodržanih datoteka",
 	"intake.foldersUnreadable": "Nije moguće pročitati {count} mapa",
-	"intake.outputCopy": "Izradit će se očišćene kopije — izvornici ostaju netaknuti.",
+	"intake.outputCopy": "Izradit će se očišćene kopije - izvornici ostaju netaknuti.",
 	"intake.outputOverwrite": "Datoteke će se očistiti na mjestu.",
 	"menu.app.settings": "Postavke",
 	"appearance": "Izgled",

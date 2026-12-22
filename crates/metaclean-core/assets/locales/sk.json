@@ -60,7 +60,7 @@
 	"intake.dropZone": "Oblasť na presunutie súborov",
 	"intake.unsupportedSkipped": "Preskočených nepodporovaných súborov: {count}",
 	"intake.foldersUnreadable": "Nepodarilo sa prečítať priečinky: {count}",
-	"intake.outputCopy": "Vytvoria sa vyčistené kópie — originály zostanú nedotknuté.",
+	"intake.outputCopy": "Vytvoria sa vyčistené kópie - originály zostanú nedotknuté.",
 	"intake.outputOverwrite": "Súbory sa vyčistia na mieste.",
 	"menu.app.settings": "Nastavenia",
 	"appearance": "Vzhľad",

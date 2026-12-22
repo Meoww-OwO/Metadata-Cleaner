@@ -60,7 +60,7 @@
 	"intake.dropZone": "Släppzon för filer",
 	"intake.unsupportedSkipped": "{count} filer som inte stöds hoppades över",
 	"intake.foldersUnreadable": "{count} mappar kunde inte läsas",
-	"intake.outputCopy": "Rensade kopior skapas — originalen lämnas orörda.",
+	"intake.outputCopy": "Rensade kopior skapas - originalen lämnas orörda.",
 	"intake.outputOverwrite": "Filerna rensas på plats.",
 	"menu.app.settings": "Inställningar",
 	"appearance": "Utseende",

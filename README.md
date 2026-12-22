@@ -12,7 +12,7 @@ The application is inspired by the workflow of ExifCleaner, but it is an indepen
 - Copy mode (originals stay untouched) and overwrite mode.
 - Optional preservation of orientation, color profile, resolution, and timestamps.
 - Before/after metadata inspection for every processed file.
-- Light, dark, and system appearance with a custom accent color, including a hex input next to color swatches.
+- Light, dark, and system appearance with a custom accent color; the palette follows the accent, the hex input updates it live, and the settings drawer slides in from the right.
 - 26 interface languages, switchable without restarting.
 - No network access, no telemetry.
 

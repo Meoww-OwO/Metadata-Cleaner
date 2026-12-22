@@ -89,11 +89,11 @@ Cleaning writes to a separate output path, reopens the output to verify it parse
 
 ### UI
 
-The interface is built directly from GPUI elements in `metaclean-app`. All colors, spacing, radii, and typography come from `theme.rs`. Views never hardcode color values; they call accessor methods on a `Theme` value that is resolved from the current appearance mode and accent color. Translating a view means calling `i18n::tr` with a key from the embedded locale files.
+The interface is built directly from GPUI elements in `metaclean-app`. All colors, spacing, radii, and typography come from `theme.rs`. Views never hardcode color values; they call accessor methods on a `Theme` value that is resolved from the current appearance mode and accent color. The dark and light palettes derive surfaces, borders, pills, and muted text from a neutral base mixed with the active accent, so changing the accent or typing a valid hex code recolors the whole window live. The settings drawer is anchored to the right edge and slides in with `ease_out_quint`. Translating a view means calling `i18n::tr` with a key from the embedded locale files.
 
 ### Assets
 
-Everything the interface needs at runtime is embedded with `include_bytes!` or `include_str!`. There is no runtime file lookup for fonts, icons, or translations, so the binary is identical in layout on every operating system.
+Everything the interface needs at runtime is embedded with `include_bytes!` or `include_str!`. There is no runtime file lookup for fonts, icons, or translations, so the binary is identical in layout on every operating system. The brand mark uses the two baked-color broom SVGs in `assets/brand/` (light and dark variants) rendered through `components/brand_mark.rs`. The application icon lives in `assets/icons/` as a 1024px PNG for Linux window icons and a multi-size ICO embedded as resource ID 1 on Windows by `build.rs` and `metaclean.rc`. Interface strings use ASCII hyphens instead of em dashes.
 
 ## Extending the project
 

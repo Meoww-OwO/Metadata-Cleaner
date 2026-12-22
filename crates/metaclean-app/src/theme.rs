@@ -95,6 +95,28 @@ impl Rgb
 pub const ACCENT_LIGHT_FALLBACK: u32 = 0x007AFF;
 pub const ACCENT_DARK_FALLBACK: u32 = 0x007AFF;
 pub const LIGHT_LABEL_LUMINANCE_THRESHOLD: f32 = 0.62;
+pub const LIGHT_SURFACE_ACCENT_MIX: f32 = 0.05;
+pub const LIGHT_SURFACE_HOVER_ACCENT_MIX: f32 = 0.09;
+pub const LIGHT_SURFACE_PRESSED_ACCENT_MIX: f32 = 0.14;
+pub const LIGHT_BORDER_ACCENT_MIX: f32 = 0.16;
+pub const LIGHT_PILL_ACCENT_MIX: f32 = 0.06;
+pub const LIGHT_TEXT_ACCENT_MIX: f32 = 0.42;
+pub const LIGHT_TEXT_SECONDARY_ACCENT_MIX: f32 = 0.30;
+pub const LIGHT_TEXT_FAINT_ACCENT_MIX: f32 = 0.20;
+pub const DARK_SURFACE_ACCENT_MIX: f32 = 0.13;
+pub const DARK_SURFACE_HOVER_ACCENT_MIX: f32 = 0.21;
+pub const DARK_SURFACE_PRESSED_ACCENT_MIX: f32 = 0.30;
+pub const DARK_BORDER_ACCENT_MIX: f32 = 0.27;
+pub const DARK_PILL_ACCENT_MIX: f32 = 0.16;
+pub const DARK_TEXT_ACCENT_MIX: f32 = 0.06;
+pub const DARK_TEXT_SECONDARY_ACCENT_MIX: f32 = 0.26;
+pub const DARK_TEXT_FAINT_ACCENT_MIX: f32 = 0.38;
+pub const LIGHT_BACKGROUND_BASE: u32 = 0xFFFFFF;
+pub const LIGHT_SURFACE_BASE: u32 = 0xFFFFFF;
+pub const LIGHT_BORDER_BASE: u32 = 0xDADEE4;
+pub const LIGHT_TEXT_BASE: u32 = 0x111417;
+pub const DARK_BACKGROUND_BASE: u32 = 0x05090B;
+pub const DARK_SURFACE_BASE: u32 = 0x0D1114;
 
 pub fn contrast_label(accent: Rgb, dark_fallback: Rgb) -> Rgb
 {
@@ -108,11 +130,107 @@ pub fn contrast_label(accent: Rgb, dark_fallback: Rgb) -> Rgb
     }
 }
 
+pub fn tinted_surface(base: Rgb, accent: Rgb, mix: f32) -> Rgb
+{
+    base.mix(accent, mix)
+}
+
+pub fn dark_background(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(DARK_BACKGROUND_BASE).mix(accent, DARK_SURFACE_ACCENT_MIX)
+}
+
+pub fn dark_surface(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(DARK_SURFACE_BASE).mix(accent, DARK_SURFACE_HOVER_ACCENT_MIX)
+}
+
+pub fn dark_surface_hover(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(DARK_SURFACE_BASE).mix(accent, DARK_SURFACE_PRESSED_ACCENT_MIX)
+}
+
+pub fn dark_border(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(DARK_SURFACE_BASE).mix(accent, DARK_BORDER_ACCENT_MIX).mix(Rgb::new(0xFF, 0xFF, 0xFF), 0.16)
+}
+
+pub fn dark_pill_background(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(DARK_SURFACE_BASE).mix(accent, DARK_SURFACE_HOVER_ACCENT_MIX)
+}
+
+pub fn dark_text_secondary(accent: Rgb) -> Rgb
+{
+    Rgb::new(0xFF, 0xFF, 0xFF).mix(accent, DARK_TEXT_SECONDARY_ACCENT_MIX)
+}
+
+pub fn dark_text_faint(accent: Rgb) -> Rgb
+{
+    Rgb::new(0xFF, 0xFF, 0xFF).mix(accent, DARK_TEXT_FAINT_ACCENT_MIX)
+}
+
+pub fn light_background(_accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_BACKGROUND_BASE)
+}
+
+pub fn light_surface(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_SURFACE_BASE).mix(accent, LIGHT_SURFACE_ACCENT_MIX)
+}
+
+pub fn light_surface_hover(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_SURFACE_BASE).mix(accent, LIGHT_SURFACE_HOVER_ACCENT_MIX)
+}
+
+pub fn light_surface_pressed(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_SURFACE_BASE).mix(accent, LIGHT_SURFACE_PRESSED_ACCENT_MIX)
+}
+
+pub fn light_border(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_BORDER_BASE).mix(accent, LIGHT_BORDER_ACCENT_MIX)
+}
+
+pub fn light_pill_background(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_SURFACE_BASE).mix(accent, LIGHT_PILL_ACCENT_MIX)
+}
+
+pub fn light_text(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_TEXT_BASE).mix(accent, LIGHT_TEXT_ACCENT_MIX)
+}
+
+pub fn light_text_secondary(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_TEXT_BASE).mix(accent, LIGHT_TEXT_SECONDARY_ACCENT_MIX)
+}
+
+pub fn light_text_faint(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_TEXT_BASE).mix(accent, LIGHT_TEXT_FAINT_ACCENT_MIX)
+}
+
+pub fn light_pill_text(accent: Rgb) -> Rgb
+{
+    Rgb::from_hex(LIGHT_TEXT_BASE).mix(accent, LIGHT_TEXT_ACCENT_MIX)
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Theme
 {
     pub appearance: ResolvedAppearance,
     pub accent: Rgb,
+    pub brand_strong: Rgb,
+    pub brand_soft: Rgb,
+    pub brand_warm: Rgb,
+    pub brand_warm_dark: Rgb,
+    pub brand_gold: Rgb,
+    pub brand_gold_dark: Rgb,
     pub background: Rgb,
     pub background_raised: Rgb,
     pub surface: Rgb,
@@ -140,19 +258,25 @@ impl Theme
     pub fn light(accent_hex: Option<&str>) -> Self
     {
         let accent = accent_hex.and_then(Rgb::from_hex_string).unwrap_or_else(|| Rgb::from_hex(ACCENT_LIGHT_FALLBACK));
-        let text = Rgb::from_hex(0x0A2E2B);
+        let text = light_text(accent);
         Self {
             appearance: ResolvedAppearance::Light,
             accent,
-            background: Rgb::from_hex(0xFFFFFF),
-            background_raised: Rgb::from_hex(0xFFFFFF),
-            surface: Rgb::from_hex(0xEEF6F5),
-            surface_hover: Rgb::from_hex(0xDCE6E5),
-            surface_pressed: Rgb::from_hex(0xCBD7D6),
-            border: Rgb::from_hex(0xDADEE4),
+            brand_strong: Rgb::from_hex(0x0D9488),
+            brand_soft: Rgb::from_hex(0x0D9488),
+            brand_warm: Rgb::from_hex(0xF8D057),
+            brand_warm_dark: Rgb::from_hex(0xF2B55A),
+            brand_gold: Rgb::from_hex(0xF8D057),
+            brand_gold_dark: Rgb::from_hex(0xF2B55A),
+            background: light_background(accent),
+            background_raised: light_background(accent),
+            surface: light_surface(accent),
+            surface_hover: light_surface_hover(accent),
+            surface_pressed: light_surface_pressed(accent),
+            border: light_border(accent),
             text,
-            text_secondary: Rgb::from_hex(0x4A625F),
-            text_faint: Rgb::from_hex(0x7A908D),
+            text_secondary: light_text_secondary(accent),
+            text_faint: light_text_faint(accent),
             action: accent,
             action_hover: accent.mix(text, 0.12),
             action_pressed: accent.mix(text, 0.22),
@@ -160,8 +284,8 @@ impl Theme
             cleaned: accent,
             error: Rgb::from_hex(0xD93A30),
             warning: Rgb::from_hex(0xB47800),
-            pill_background: Rgb::from_hex(0xEEF6F5),
-            pill_text: Rgb::from_hex(0x0A2E2B),
+            pill_background: light_pill_background(accent),
+            pill_text: light_pill_text(accent),
             backdrop: Rgb::from_hex(0x000000),
             shadow: Rgb::from_hex(0x000000),
         }
@@ -171,19 +295,25 @@ impl Theme
     {
         let accent = accent_hex.and_then(Rgb::from_hex_string).unwrap_or_else(|| Rgb::from_hex(ACCENT_DARK_FALLBACK));
         let text = Rgb::from_hex(0xFFFFFF);
-        let background = Rgb::from_hex(0x0A2E2B);
+        let background = dark_background(accent);
         Self {
             appearance: ResolvedAppearance::Dark,
             accent,
+            brand_strong: Rgb::from_hex(0x5EEAD4),
+            brand_soft: Rgb::from_hex(0x5EEAD4),
+            brand_warm: Rgb::from_hex(0xF8D057),
+            brand_warm_dark: Rgb::from_hex(0xF2B55A),
+            brand_gold: Rgb::from_hex(0xF8D057),
+            brand_gold_dark: Rgb::from_hex(0xF2B55A),
             background,
-            background_raised: Rgb::from_hex(0x102F2C),
-            surface: Rgb::from_hex(0x12403C),
-            surface_hover: Rgb::from_hex(0x2E5753),
-            surface_pressed: Rgb::from_hex(0x476B68),
-            border: Rgb::from_hex(0x2F4F4C),
+            background_raised: background,
+            surface: dark_surface(accent),
+            surface_hover: dark_surface_hover(accent),
+            surface_pressed: dark_surface_hover(accent).mix(accent, DARK_SURFACE_ACCENT_MIX),
+            border: dark_border(accent),
             text,
-            text_secondary: Rgb::from_hex(0xA9C9C4),
-            text_faint: Rgb::from_hex(0x7E9E99),
+            text_secondary: dark_text_secondary(accent),
+            text_faint: dark_text_faint(accent),
             action: accent,
             action_hover: accent.mix(text, 0.18),
             action_pressed: accent.mix(text, 0.30),
@@ -191,8 +321,8 @@ impl Theme
             cleaned: accent,
             error: Rgb::from_hex(0xFF5B50),
             warning: Rgb::from_hex(0xF0B246),
-            pill_background: Rgb::from_hex(0x12403C),
-            pill_text: Rgb::from_hex(0xA9C9C4),
+            pill_background: dark_pill_background(accent),
+            pill_text: dark_text_secondary(accent),
             backdrop: Rgb::from_hex(0x000000),
             shadow: Rgb::from_hex(0x000000),
         }
@@ -260,5 +390,36 @@ mod tests
         let dark = Theme::dark(None);
         assert!(dark.is_dark());
         assert!(dark.background.luminance() < 0.3);
+    }
+
+    #[test]
+    fn dark_background_follows_accent()
+    {
+        let blue = Theme::dark(Some("#007AFF"));
+        let pink = Theme::dark(Some("#DB2777"));
+        assert_ne!(blue.background, pink.background);
+        assert_ne!(blue.surface, pink.surface);
+        assert_ne!(blue.border, pink.border);
+        assert_ne!(blue.pill_background, pink.pill_background);
+        assert!(blue.background.b > blue.background.r);
+        assert!(pink.background.r > pink.background.b);
+    }
+
+    #[test]
+    fn light_theme_remains_readable_with_accent()
+    {
+        let light = Theme::light(Some("#DB2777"));
+        assert_eq!(light.background, Rgb::new(0xFF, 0xFF, 0xFF));
+        assert!(light.text.luminance() < 0.2);
+        assert!(light.surface.luminance() > 0.85);
+    }
+
+    #[test]
+    fn light_text_base_is_neutral()
+    {
+        let white = Rgb::new(0xFF, 0xFF, 0xFF);
+        let base = light_text(white);
+        let spread = |a: u8, b: u8| (a as i16 - b as i16).abs();
+        assert!(spread(base.r, base.g) <= 2 && spread(base.g, base.b) <= 2);
     }
 }

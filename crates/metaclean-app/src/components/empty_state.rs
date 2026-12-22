@@ -1,11 +1,11 @@
-use crate::assets::{icon as icon_el_fn, BRAND_MARK_SVG, FONT_FAMILY, ICON_FILES, ICON_FOLDER};
+use crate::assets::{FONT_FAMILY, ICON_FILES, ICON_FOLDER};
+use crate::components::brand_mark::render_brand_mark;
 use crate::theme::Theme;
 use gpui::{div, px, Animation, AnimationExt, AnyElement, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled};
 use std::time::Duration;
 
 pub type ClickHandler = Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>;
 
-pub const MARK_SIZE: f32 = 72.0;
 pub const MARK_BREATH_MS: u64 = 2600;
 pub const MARK_BREATH_DELTA: f32 = 4.0;
 
@@ -25,8 +25,7 @@ pub struct EmptyStateProps
 pub fn render_empty_state(props: EmptyStateProps) -> AnyElement
 {
     let theme = &props.theme;
-    let mark_color = if props.drop_active { theme.action.to_hsla() } else { theme.accent.to_hsla() };
-    let mark = gpui::svg().data(BRAND_MARK_SVG.as_bytes()).size(px(MARK_SIZE)).text_color(mark_color);
+    let mark = render_brand_mark(theme);
     let breathe = Animation::new(Duration::from_millis(MARK_BREATH_MS)).repeat().with_easing(gpui::bounce(gpui::ease_in_out));
     let mark_wrapped = div().with_animation("empty-brand-breath", breathe, |element, delta| element.mt(px(-MARK_BREATH_DELTA * delta)));
     let title = div().text_size(px(22.0)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text.to_hsla()).child(props.title.clone());
@@ -49,7 +48,7 @@ pub fn render_empty_state(props: EmptyStateProps) -> AnyElement
 
 fn base_button(label: SharedString, icon: &'static str, color: Hsla, on_click: ClickHandler) -> gpui::Stateful<gpui::Div>
 {
-    let icon_el = icon_el_fn(icon, 16.0, color);
+    let icon_el = crate::assets::icon(icon, 16.0, color);
     div().id(SharedString::from(format!("button-{}-{}", label, icon.len()))).flex().flex_row().items_center().justify_center().gap(px(8.0)).h(px(40.0)).px(px(18.0)).rounded(px(10.0)).cursor_pointer().font_family(FONT_FAMILY).text_size(px(14.0)).font_weight(FontWeight::SEMIBOLD).child(icon_el).child(label.clone()).on_click(on_click)
 }
 

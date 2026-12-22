@@ -60,7 +60,7 @@
 	"intake.dropZone": "Dateiablagebereich",
 	"intake.unsupportedSkipped": "{count} nicht unterstützte Dateien übersprungen",
 	"intake.foldersUnreadable": "{count} Ordner konnten nicht gelesen werden",
-	"intake.outputCopy": "Bereinigte Kopien werden erstellt — Originale bleiben unverändert.",
+	"intake.outputCopy": "Bereinigte Kopien werden erstellt - Originale bleiben unverändert.",
 	"intake.outputOverwrite": "Dateien werden direkt bereinigt.",
 	"menu.app.settings": "Einstellungen",
 	"appearance": "Erscheinungsbild",

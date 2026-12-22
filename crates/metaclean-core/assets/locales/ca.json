@@ -60,7 +60,7 @@
 	"intake.dropZone": "Zona per deixar anar fitxers",
 	"intake.unsupportedSkipped": "S'han omès {count} fitxers no compatibles",
 	"intake.foldersUnreadable": "No s'han pogut llegir {count} carpetes",
-	"intake.outputCopy": "Es crearan còpies netes — els originals no es modificaran.",
+	"intake.outputCopy": "Es crearan còpies netes - els originals no es modificaran.",
 	"intake.outputOverwrite": "Els fitxers es netejaran al mateix lloc.",
 	"menu.app.settings": "Configuració",
 	"appearance": "Aparença",

@@ -60,7 +60,7 @@
 	"intake.dropZone": "منطقة إفلات الملفات",
 	"intake.unsupportedSkipped": "ملفات غير مدعومة تم تخطيها: {count}",
 	"intake.foldersUnreadable": "تعذّرت قراءة {count} من المجلدات",
-	"intake.outputCopy": "سيتم إنشاء نُسخ منظَّفة — وتبقى الملفات الأصلية دون تغيير.",
+	"intake.outputCopy": "سيتم إنشاء نُسخ منظَّفة - وتبقى الملفات الأصلية دون تغيير.",
 	"intake.outputOverwrite": "سيتم تنظيف الملفات في مكانها.",
 	"menu.app.settings": "الإعدادات",
 	"appearance": "المظهر",
