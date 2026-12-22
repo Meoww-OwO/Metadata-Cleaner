@@ -1,0 +1,9 @@
+Package: metaclean
+Version: @VERSION@
+Section: graphics
+Priority: optional
+Architecture: amd64
+Depends: libc6, libxkbcommon0, libxcb1, libxcb-xkb1, libxcb-render0, libxcb-shape0, libxcb-xfixes0, libxcb-randr0, libxcb-image0, libxcb-keysyms1, libxcb-icccm4, libxcb-util1, libx11-6, libvulkan1, libasound2 | libasound2t64, libfontconfig1
+Maintainer: Metaclean <noreply@metaclean.local>
+Description: Remove metadata from images, media files, and PDF documents
+ Metaclean is a native desktop application that removes metadata from images, media files, and PDF documents. It is built with Rust and GPUI and ships as a single self-contained binary.

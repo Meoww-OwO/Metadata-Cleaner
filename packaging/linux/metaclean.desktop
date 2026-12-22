@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Metaclean
+Comment=Remove metadata from images, media files, and PDF documents
+Exec=metaclean %F
+Icon=metaclean
+Terminal=false
+Categories=Graphics;Photography;Utility;
+StartupWMClass=metaclean
+MimeType=image/jpeg;image/png;image/webp;image/gif;image/svg+xml;image/tiff;image/bmp;video/mp4;video/quicktime;application/pdf;

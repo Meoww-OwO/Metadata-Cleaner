@@ -159,7 +159,7 @@ impl MetaCleanApp
             rows: Vec::new(),
             next_id: 1,
             row_index: HashMap::new(),
-            list_state: ListState::new(0, gpui::ListAlignment::Top, px(300.0)).with_uniform_item_height(px(DEFAULT_ROW_HEIGHT)),
+            list_state: ListState::new(0, gpui::ListAlignment::Top, px(300.0)).measure_all().with_uniform_item_height(px(DEFAULT_ROW_HEIGHT)),
             sort: None,
             expanded_row: None,
             show_settings: false,
@@ -544,6 +544,16 @@ impl MetaCleanApp
         cx.notify();
     }
 
+    pub fn scroll_to_ratio(&mut self, ratio: f32, cx: &mut Context<Self>)
+    {
+        let ratio = ratio.clamp(0.0, 1.0);
+        let max = f32::from(self.list_state.max_offset_for_scrollbar().y);
+        self.list_state.scrollbar_drag_started();
+        self.list_state.set_offset_from_scrollbar(gpui::point(px(0.0), px(-max * ratio)));
+        self.list_state.scrollbar_drag_ended();
+        cx.notify();
+    }
+
     pub fn apply_hex_live(&mut self, text: &str, cx: &mut Context<Self>)
     {
         let trimmed = text.trim();
@@ -731,6 +741,16 @@ impl MetaCleanApp
         })
     }
 
+    fn scroll_callback(&self, cx: &mut Context<Self>) -> crate::components::file_table::ScrollTableCallback
+    {
+        let entity = cx.entity().downgrade();
+        Rc::new(move |cx| {
+            let _ = entity.update(cx, |_this, cx| {
+                cx.notify();
+            });
+        })
+    }
+
     fn render_main_content(&mut self, theme: &Theme, cx: &mut Context<Self>) -> gpui::AnyElement
     {
         if self.rows.is_empty()
@@ -767,6 +787,7 @@ impl MetaCleanApp
                 drop_label: self.i18n.tr("empty.dropActive").into(),
                 all_done_label: self.i18n.tr("statusBar.allDone").into(),
                 processing_label: self.i18n.tr("statusBar.processing").into(),
+                on_scroll: Some(self.scroll_callback(cx)),
             };
             render_file_table(TableProps {
                 theme: theme.clone(),

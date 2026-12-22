@@ -1,5 +1,6 @@
 ﻿use crate::assets::{icon as icon_el_fn, FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL, ICON_SPINNER};
 use crate::rows::{format_file_size, sanitize_display_name, FileRow, SortKey, SortState};
+use crate::components::scroll_bar::{render_scroll_bar, ScrollBarProps};
 use crate::theme::Theme;
 use gpui::{div, px, Animation, AnimationExt, AnyElement, FontWeight, InteractiveElement, IntoElement, ListState, ParentElement, SharedString, StatefulInteractiveElement, Styled};
 use metaclean_core::outcome::{FailureKind, MetadataSnapshot, OutcomeKind, ProcessingStatus};
@@ -90,7 +91,10 @@ pub struct TableProgress
     pub drop_label: SharedString,
     pub all_done_label: SharedString,
     pub processing_label: SharedString,
+    pub on_scroll: Option<ScrollTableCallback>,
 }
+
+pub type ScrollTableCallback = Rc<dyn Fn(&mut gpui::App)>;
 
 pub struct TableProps
 {
@@ -138,14 +142,33 @@ pub fn render_file_table(props: TableProps) -> AnyElement
     let theme_for_rows = theme.clone();
     let labels_for_rows = labels.clone();
     let action_for_rows = on_action.clone();
-    let row_list = gpui::list(list_state, move |index, _window, _cx| {
+    let row_list = gpui::list(list_state.clone(), move |index, _window, _cx| {
         let Some(row) = rows_snapshot.get(index) else
         {
             return div().w_full().into_any_element();
         };
         render_row(index, row, expanded_row == Some(row.id), &theme_for_rows, &labels_for_rows, &action_for_rows)
     }).size_full();
-    div().size_full().flex().flex_col().font_family(FONT_FAMILY).child(progress_bar).child(header).child(div().flex_1().min_h(px(0.0)).child(row_list)).into_any_element()
+    let mut list_area = div().relative().flex_1().min_h(px(0.0)).child(row_list);
+    if props.progress.total > 0
+        && let Some(on_scroll) = props.progress.on_scroll.clone()
+    {
+        let list_for_scroll = list_state.clone();
+        let on_scroll_handler = on_scroll.clone();
+        list_state.set_scroll_handler(move |_event, _window, cx| {
+            let _ = &list_for_scroll;
+            on_scroll_handler(cx);
+        });
+        let scroll_bar = render_scroll_bar(ScrollBarProps {
+            theme: theme.clone(),
+            list_state,
+            on_scroll: Box::new(move |_value, _window, cx| {
+                on_scroll(cx);
+            }),
+        });
+        list_area = list_area.child(scroll_bar);
+    }
+    div().size_full().flex().flex_col().font_family(FONT_FAMILY).child(progress_bar).child(header).child(list_area).into_any_element()
 }
 
 fn render_progress_panel(theme: &Theme, progress: &TableProgress) -> AnyElement
