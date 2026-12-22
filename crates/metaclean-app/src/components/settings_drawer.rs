@@ -92,7 +92,7 @@ pub fn render_settings_drawer(props: SettingsDrawerProps) -> AnyElement
     }
 
     let body = div().flex_1().flex().flex_col().gap(px(14.0)).pt(px(6.0)).child(appearance).child(accent).child(language).child(performance).child(toggles);
-    let panel = div().id("settings-panel").absolute().top(px(0.0)).right(px(0.0)).bottom(px(0.0)).w(px(340.0)).flex().flex_col().bg(theme.background.to_hsla()).border_l_1().border_color(theme.border.to_hsla()).font_family(FONT_FAMILY).child(header).child(div().id("settings-scroll").flex_1().overflow_y_scroll().child(body));
+    let panel = div().id("settings-panel").absolute().top(px(0.0)).right(px(0.0)).bottom(px(0.0)).w(px(340.0)).flex().flex_col().bg(theme.background.to_hsla()).border_l_1().border_color(theme.border.to_hsla()).font_family(FONT_FAMILY).child(header).child(div().id("settings-scroll").flex_1().overflow_y_scroll().child(body)).occlude();
     panel.into_any_element()
 }
 
