@@ -10,5 +10,9 @@ native engine parses and strips metadata from real container structures:
   color_icc_p3.png
 - sample.png, orientation.png
 - sample.webp, webp_xmp.webp, webp_icc.webp, webp_alpha.webp, webp_animated.webp
+- sample.gif (GIF.gif from upstream)
+- sample.heic, sips.avif (sample-sips.heic and sample-sips.avif from upstream)
+- sample.avif (grid-heifenc.avif from upstream)
+- sample.mp4, sample.mov (QuickTime.mov from upstream)
 - sample.pdf
 - zero_byte.jpg, corrupted.jpg (intentional failure inputs)

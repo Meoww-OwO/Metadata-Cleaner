@@ -1,3 +1,5 @@
+pub mod gif;
+pub mod isobmff;
 pub mod jpeg;
 pub mod pdf;
 pub mod png;
@@ -67,6 +69,8 @@ pub enum SupportedEngine
     Jpeg,
     Png,
     Webp,
+    Gif,
+    Isobmff,
     Pdf,
     Unsupported,
 }
@@ -83,6 +87,8 @@ pub fn engine_for_path(path: &Path) -> SupportedEngine
         ".jpg" | ".jpeg" => SupportedEngine::Jpeg,
         ".png" => SupportedEngine::Png,
         ".webp" => SupportedEngine::Webp,
+        ".gif" => SupportedEngine::Gif,
+        ".heic" | ".heif" | ".avif" | ".mp4" | ".mov" | ".m4a" | ".m4v" | ".3gp" => SupportedEngine::Isobmff,
         ".pdf" => SupportedEngine::Pdf,
         _ => SupportedEngine::Unsupported,
     }
@@ -95,6 +101,8 @@ pub fn inspect_bytes(engine: SupportedEngine, data: &[u8]) -> Result<MetadataSna
         SupportedEngine::Jpeg => jpeg::inspect_bytes(data),
         SupportedEngine::Png => png::inspect_bytes(data),
         SupportedEngine::Webp => webp::inspect_bytes(data),
+        SupportedEngine::Gif => gif::inspect_bytes(data),
+        SupportedEngine::Isobmff => isobmff::inspect_bytes(data),
         SupportedEngine::Pdf => pdf::inspect_bytes(data),
         SupportedEngine::Unsupported => Ok(MetadataSnapshot::empty()),
     }
@@ -107,6 +115,8 @@ pub fn sanitize_bytes(engine: SupportedEngine, data: &[u8], options: SanitizeOpt
         SupportedEngine::Jpeg => jpeg::sanitize(data, options.preserve_orientation, options.preserve_color_profile),
         SupportedEngine::Png => png::sanitize(data, options.preserve_orientation, options.preserve_color_profile, options.preserve_resolution),
         SupportedEngine::Webp => webp::sanitize(data, options.preserve_orientation, options.preserve_color_profile),
+        SupportedEngine::Gif => gif::sanitize(data, options.preserve_color_profile),
+        SupportedEngine::Isobmff => isobmff::sanitize(data),
         SupportedEngine::Pdf => pdf::sanitize(data),
         SupportedEngine::Unsupported => Ok(None),
     }
@@ -156,10 +166,6 @@ fn unsupported_reason(path: &Path) -> String
     {
         return "RAF cleaning is not currently safe; the original was left unchanged".to_string();
     }
-    if is_media_file(&name)
-    {
-        return "Media containers have no native cleaner yet; the original was left unchanged".to_string();
-    }
     if is_tiff_file(&name)
     {
         return "TIFF files have no native cleaner yet; the original was left unchanged".to_string();
@@ -167,6 +173,10 @@ fn unsupported_reason(path: &Path) -> String
     if is_raw_file(&name)
     {
         return "RAW files have no native cleaner yet; the original was left unchanged".to_string();
+    }
+    if is_media_file(&name)
+    {
+        return "This media container has no native cleaner yet; the original was left unchanged".to_string();
     }
     if is_pdf_file(&name)
     {
@@ -353,6 +363,11 @@ mod tests
         assert_eq!(engine_for_path(Path::new("a.JPG")), SupportedEngine::Jpeg);
         assert_eq!(engine_for_path(Path::new("a.png")), SupportedEngine::Png);
         assert_eq!(engine_for_path(Path::new("a.webp")), SupportedEngine::Webp);
+        assert_eq!(engine_for_path(Path::new("a.gif")), SupportedEngine::Gif);
+        assert_eq!(engine_for_path(Path::new("a.heic")), SupportedEngine::Isobmff);
+        assert_eq!(engine_for_path(Path::new("a.avif")), SupportedEngine::Isobmff);
+        assert_eq!(engine_for_path(Path::new("a.mp4")), SupportedEngine::Isobmff);
+        assert_eq!(engine_for_path(Path::new("a.mov")), SupportedEngine::Isobmff);
         assert_eq!(engine_for_path(Path::new("a.pdf")), SupportedEngine::Pdf);
         assert_eq!(engine_for_path(Path::new("a.txt")), SupportedEngine::Unsupported);
     }

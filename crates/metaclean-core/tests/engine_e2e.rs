@@ -146,6 +146,79 @@ fn animated_and_alpha_webp_survive_cleaning()
 }
 
 #[test]
+fn gif_copy_clean_removes_comment_and_xmp()
+{
+    let dir = workspace_dir("gif-copy");
+    let source = dir.join("sample.gif");
+    std::fs::copy(fixtures_dir().join("sample.gif"), &source).expect("copy fixture");
+    let before = inspect_file(&source).expect("inspect before");
+    assert!(before.tags.keys().any(|key| key.starts_with("XMP:")));
+    assert!(before.tags.contains_key("GIF:Comment"));
+    let outcome = clean_file(&base_request(source.clone()));
+    assert_eq!(outcome.status, ProcessingStatus::Complete, "error: {:?}", outcome.error);
+    assert_eq!(outcome.outcome_kind, Some(OutcomeKind::Cleaned));
+    assert!(outcome.removed_fields > 0);
+    let after = inspect_file(outcome.output_path.as_ref().expect("output")).expect("inspect after");
+    assert!(!after.tags.keys().any(|key| key.starts_with("XMP:")));
+    assert!(!after.tags.contains_key("GIF:Comment"));
+    assert!(!after.tags.contains_key("ICC_Profile:Profile"));
+    let bytes = std::fs::read(outcome.output_path.as_ref().expect("output")).expect("read output");
+    assert!(bytes.starts_with(b"GIF89a"));
+    let second = clean_file(&base_request(outcome.output_path.clone().expect("output")));
+    assert_ne!(second.outcome_kind, Some(OutcomeKind::Cleaned));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn heic_and_avif_copy_clean_removes_exif_and_xmp_items()
+{
+    for name in ["sample.heic", "sample.avif", "sips.avif"]
+    {
+        let dir = workspace_dir(&format!("heif-{}", name));
+        let source = dir.join(name);
+        std::fs::copy(fixtures_dir().join(name), &source).expect("copy fixture");
+        let before = inspect_file(&source).expect("inspect before");
+        assert!(before.tags.keys().any(|key| key.starts_with("EXIF:") || key.starts_with("XMP:")), "{} expected metadata: {:?}", name, before.tags);
+        let outcome = clean_file(&base_request(source.clone()));
+        assert_eq!(outcome.status, ProcessingStatus::Complete, "{} error: {:?}", name, outcome.error);
+        assert_eq!(outcome.outcome_kind, Some(OutcomeKind::Cleaned), "{}", name);
+        let output = outcome.output_path.expect("output");
+        let after = inspect_file(&output).expect("inspect after");
+        assert!(!after.tags.keys().any(|key| key.starts_with("EXIF:") || key.starts_with("XMP:")), "{} leftover: {:?}", name, after.tags);
+        assert!(after.tags.contains_key("ISOBMFF:Brand"), "{} lost brand", name);
+        let cleaned_bytes = std::fs::read(&output).expect("read output");
+        assert!((cleaned_bytes.len() as u64) < std::fs::metadata(&source).expect("meta").len(), "{} did not shrink", name);
+        let second = clean_file(&base_request(output));
+        assert_ne!(second.outcome_kind, Some(OutcomeKind::Cleaned), "{} not idempotent", name);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
+fn mp4_and_mov_copy_clean_remove_udta_meta_xmp_and_dates()
+{
+    for name in ["sample.mp4", "sample.mov"]
+    {
+        let dir = workspace_dir(&format!("isobmff-{}", name));
+        let source = dir.join(name);
+        std::fs::copy(fixtures_dir().join(name), &source).expect("copy fixture");
+        let before = inspect_file(&source).expect("inspect before");
+        assert!(before.tags.len() > 1, "{} expected metadata: {:?}", name, before.tags);
+        let outcome = clean_file(&base_request(source.clone()));
+        assert_eq!(outcome.status, ProcessingStatus::Complete, "{} error: {:?}", name, outcome.error);
+        assert_eq!(outcome.outcome_kind, Some(OutcomeKind::Cleaned), "{}", name);
+        let output = outcome.output_path.expect("output");
+        let after = inspect_file(&output).expect("inspect after");
+        let leftover: Vec<&String> = after.tags.keys().filter(|key| key.as_str() != "ISOBMFF:Brand").collect();
+        assert!(leftover.is_empty(), "{} leftover: {:?}", name, after.tags);
+        assert!(std::fs::metadata(&output).expect("meta").len() < std::fs::metadata(&source).expect("meta").len(), "{} did not shrink", name);
+        let second = clean_file(&base_request(output));
+        assert_ne!(second.outcome_kind, Some(OutcomeKind::Cleaned), "{} not idempotent", name);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
 fn pdf_copy_clean_removes_info_and_xmp()
 {
     let dir = workspace_dir("pdf-copy");
