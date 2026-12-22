@@ -130,6 +130,52 @@ fn render_app_screenshots()
                 if let Some(view) = view_for_task.borrow().clone()
                 {
                     view.update(cx, |this, cx| {
+                        this.clear_files(cx);
+                        let mut many = Vec::new();
+                        for round in 0..4
+                        {
+                            for file in &files_for_task
+                            {
+                                let name = format!("{}-{}", round, file.file_name().unwrap_or_default().to_string_lossy());
+                                let target = work.join(name);
+                                if !target.exists()
+                                {
+                                    let _ = std::fs::copy(file, &target);
+                                }
+                                many.push(target);
+                            }
+                        }
+                        this.add_paths(many, cx);
+                    });
+                }
+            });
+            cx.background_executor().timer(Duration::from_millis(2600)).await;
+            save_frame(cx, handle, "shot_13_scrollbar_top.png");
+            let _ = cx.update(|cx| {
+                if let Some(view) = view_for_task.borrow().clone()
+                {
+                    view.update(cx, |this, cx| {
+                        this.scroll_to_ratio(0.5, cx);
+                    });
+                }
+            });
+            save_frame(cx, handle, "shot_14_scrollbar_mid.png");
+
+            let _ = cx.update(|cx| {
+                if let Some(view) = view_for_task.borrow().clone()
+                {
+                    view.update(cx, |this, cx| {
+                        this.clear_files(cx);
+                        this.add_paths(files_for_task.clone(), cx);
+                    });
+                }
+            });
+            cx.background_executor().timer(Duration::from_millis(1800)).await;
+
+            let _ = cx.update(|cx| {
+                if let Some(view) = view_for_task.borrow().clone()
+                {
+                    view.update(cx, |this, cx| {
                         this.show_settings = true;
                         cx.notify();
                     });

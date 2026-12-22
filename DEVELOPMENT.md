@@ -48,7 +48,9 @@ crates/
                 status_bar.rs  progress summary and settings button
                 settings_drawer.rs appearance, language, accent color, performance, and preset toggles
                 hex_input.rs   inline hex field with editing actions and validation
+                scroll_bar.rs  vertical overlay scrollbar for the file list
                 toast.rs       transient notifications
+    packaging/             release packaging scripts and templates (Inno Setup, deb, rpm, AppImage, dmg)
 ```
 
 ## Architecture

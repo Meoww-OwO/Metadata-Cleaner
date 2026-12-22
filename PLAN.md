@@ -62,6 +62,9 @@ Dense, ordered work list. Kept current with the implemented state.
 - [x] Settings drawer anchored to the right edge with `ease_out_quint` slide animation.
 - [x] Hex input updates the accent live as valid colors are typed; invalid input reverts on close.
 - [x] All em dashes in locale strings replaced with ASCII hyphens.
+- [x] Vertical overlay scrollbar on the file list driven by `ListState` metrics, draggable.
+- [x] Windows GUI subsystem in release builds so no console window appears.
+- [x] Release packaging: Windows x64/x86/arm64 setup + portable, Linux deb/rpm/AppImage, macOS x64/arm64 dmg via `.github/workflows/release.yml`.
 
 ## 5. Cross-platform release engineering
 

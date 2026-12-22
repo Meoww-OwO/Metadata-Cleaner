@@ -1,3 +1,5 @@
+#![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+
 use gpui::{px, size, App, AppContext, Bounds, Focusable, QuitMode, TaskExt, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions};
 use gpui_platform::application;
 use metaclean_app::app::{default_key_bindings, system_is_dark, MetaCleanApp};

@@ -43,6 +43,27 @@ cargo run --release -p metaclean-app
 
 The release binary is produced at `target/release/metaclean` (`metaclean.exe` on Windows).
 
+## Release packages
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`. It builds and publishes:
+
+- Windows: `Metaclean-<version>-windows-x64-setup.exe` and `-portable.zip`, plus the same pair for `x86` and `arm64` (all Windows ABI targets).
+- Linux: `metaclean-<version>_amd64.deb`, `metaclean-<version>-1.x86_64.rpm`, and `Metaclean-<version>-x86_64.AppImage`.
+- macOS: `Metaclean-<version>-macos-x64.dmg` and `Metaclean-<version>-macos-arm64.dmg`.
+
+The packaging scripts also run locally:
+
+```sh
+# Windows (PowerShell): builds the target, then the portable zip and Inno Setup installer
+./packaging/windows/package.ps1 -Version 0.1.0 -Target x86_64-pc-windows-msvc -Arch x64
+# Linux
+VERSION=0.1.0 bash packaging/linux/package.sh
+# macOS
+VERSION=0.1.0 bash packaging/macos/package_macos.sh aarch64 aarch64-apple-darwin
+```
+
+The Windows binary is built with the Windows GUI subsystem so no console window opens on launch. Release binaries are unsigned.
+
 ## Make targets
 
 - `make clean`: remove every build artifact.
