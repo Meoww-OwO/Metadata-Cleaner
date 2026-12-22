@@ -90,6 +90,7 @@ jobs:
   macos:
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - target: x86_64-apple-darwin
