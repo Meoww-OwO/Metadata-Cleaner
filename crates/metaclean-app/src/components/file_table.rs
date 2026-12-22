@@ -1,4 +1,4 @@
-use crate::assets::{FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL};
+﻿use crate::assets::{FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL};
 use crate::rows::{format_file_size, sanitize_display_name, FileRow, SortKey, SortState};
 use crate::theme::Theme;
 use gpui::{div, px, AnyElement, FontWeight, Hsla, InteractiveElement, IntoElement, ListAlignment, ListState, ParentElement, SharedString, StatefulInteractiveElement, Styled};
@@ -14,7 +14,7 @@ pub enum TableAction
     CopyText(String),
 }
 
-pub type TableCallback = Rc<dyn Fn(TableAction)>;
+pub type TableCallback = Rc<dyn Fn(TableAction, &mut gpui::Window, &mut gpui::App)>;
 
 pub struct TableLabels
 {
@@ -119,7 +119,7 @@ pub fn render_file_table(props: TableProps) -> AnyElement
     let row_list = gpui::list(list_state, move |index, _window, _cx| {
         let Some(row) = rows_snapshot.get(index) else
         {
-            return div().into_any_element();
+            return div().w_full().into_any_element();
         };
         render_row(index, row, expanded_row == Some(row.id), &theme_for_rows, &labels_for_rows, &action_for_rows)
     }).size_full();
@@ -149,16 +149,16 @@ fn render_header(theme: &Theme, labels: &TableLabels, sort: Option<SortState>, o
         let cb = {
             let cb = on_action.clone();
             let key = *key;
-            move |_event: &gpui::ClickEvent, _window: &mut gpui::Window, _cx: &mut gpui::App| cb(TableAction::Sort(key))
+            move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::Sort(key), window, cx)
         };
-        let mut cell = width_style.flex().flex_row().items_center().gap(px(4.0)).cursor_pointer().text_size(px(HEADER_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(label).hover(move |style| style.text_color(hover_color));
+        let mut cell = div().flex().flex_row().items_center().gap(px(4.0)).cursor_pointer().text_size(px(HEADER_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(label).hover(move |style| style.text_color(hover_color));
         if let Some(arrow_icon) = arrow
         {
             cell = cell.child(gpui::svg().data(arrow_icon.as_bytes()).size(px(11.0)).text_color(theme.text_secondary.to_hsla()));
         }
         let _ = &labels.sort_ascending;
         let _ = &labels.sort_descending;
-        header = header.child(div().id(SharedString::from(format!("sort-header-{:?}", key))).child(cell).on_click(cb));
+        header = header.child(width_style.id(SharedString::from(format!("sort-header-{:?}", key))).child(cell).on_click(cb));
     }
     header = header.child(div().w(px(COLUMN_CHEVRON)).flex_none());
     header.into_any_element()
@@ -195,7 +195,7 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
     let before_cell = div().w(px(COLUMN_BEFORE)).flex_none().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(count_text(row.before_count()));
     let after_cell = div().w(px(COLUMN_AFTER)).flex_none().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(count_text(row.after_count()));
 
-    let mut row_body = div().flex().flex_row().items_center().gap(px(0.0)).child(div().w(px(COLUMN_STATUS)).flex_none().flex().items_center().child(status_icon)).child(name_stack).child(type_pill).child(size_cell).child(before_cell).child(after_cell);
+    let mut row_body = div().w_full().flex().flex_row().items_center().gap(px(0.0)).child(div().w(px(COLUMN_STATUS)).flex_none().flex().items_center().child(status_icon)).child(name_stack).child(type_pill).child(size_cell).child(before_cell).child(after_cell);
 
     if row.is_expandable()
     {
@@ -203,7 +203,7 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
         let expand_cb = {
             let cb = on_action.clone();
             let id = row.id;
-            move |_event: &gpui::ClickEvent, _window: &mut gpui::Window, _cx: &mut gpui::App| cb(TableAction::ToggleExpand(id))
+            move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::ToggleExpand(id), window, cx)
         };
         row_body = row_body.child(div().id(SharedString::from(format!("row-toggle-{}", index))).w(px(COLUMN_CHEVRON)).flex_none().flex().items_center().justify_center().cursor_pointer().child(gpui::svg().data(chevron_icon.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).on_click(expand_cb));
     }
@@ -217,8 +217,8 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
     }
 
     let row_bg = if is_error { theme.surface.with_alpha(0.6) } else { theme.background.with_alpha(0.0) };
-    let mut container = div().id(SharedString::from(format!("file-row-{}", index))).flex().flex_col().bg(row_bg).border_b_1().border_color(theme.border.to_hsla()).hover(move |style| style.bg(hover_bg));
-    container = container.child(div().min_h(px(ROW_BASE_HEIGHT)).flex().items_center().px(px(ROW_PADDING_X)).py(px(4.0)).child(row_body));
+    let mut container = div().id(SharedString::from(format!("file-row-{}", index))).w_full().flex().flex_col().bg(row_bg).border_b_1().border_color(theme.border.to_hsla()).hover(move |style| style.bg(hover_bg));
+    container = container.child(div().w_full().min_h(px(ROW_BASE_HEIGHT)).flex().items_center().px(px(ROW_PADDING_X)).py(px(4.0)).child(row_body));
     if expanded
     {
         container = container.child(render_expansion(row, theme, labels, on_action));
@@ -249,7 +249,7 @@ fn count_text(count: Option<usize>) -> String
     }
 }
 
-fn outcome_summary(row: &FileRow, labels: &TableLabels, theme: &Theme) -> Option<String>
+fn outcome_summary(row: &FileRow, labels: &TableLabels, _theme: &Theme) -> Option<String>
 {
     match row.status
     {
@@ -316,7 +316,7 @@ fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_actio
         let reveal_cb = {
             let cb = on_action.clone();
             let id = row.id;
-            move |_event: &gpui::ClickEvent, _window: &mut gpui::Window, _cx: &mut gpui::App| cb(TableAction::Reveal(id))
+            move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::Reveal(id), window, cx)
         };
         body = body.child(action_link(theme, ICON_REVEAL, &labels.reveal_original, reveal_cb));
         return body.into_any_element();
@@ -343,7 +343,7 @@ fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_actio
             let copy_cb = {
                 let cb = on_action.clone();
                 let text = copy_text.clone();
-                move |_event: &gpui::ClickEvent, _window: &mut gpui::Window, _cx: &mut gpui::App| cb(TableAction::CopyText(text.clone()))
+                move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::CopyText(text.clone()), window, cx)
             };
             group_block = group_block.child(action_link(theme, ICON_COPY, &labels.copy_all, copy_cb));
             body = body.child(group_block);
@@ -353,7 +353,7 @@ fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_actio
     let reveal_cb = {
         let cb = on_action.clone();
         let id = row.id;
-        move |_event: &gpui::ClickEvent, _window: &mut gpui::Window, _cx: &mut gpui::App| cb(TableAction::Reveal(id))
+        move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::Reveal(id), window, cx)
     };
     let reveal_label = if is_copy { &labels.reveal_cleaned_copy } else { &labels.reveal_original };
     body = body.child(action_link(theme, ICON_REVEAL, reveal_label, reveal_cb));
@@ -383,20 +383,7 @@ fn build_copy_text(group: &metaclean_core::metadata_diff::MetadataDiffGroup) -> 
 fn action_link(theme: &Theme, icon: &'static str, label: &str, on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static) -> AnyElement
 {
     let hover_bg = theme.surface_hover.to_hsla();
-    div().id(SharedString::from(format!("link-{}-{}", label, icon.len()))).flex().flex_row().items_center().gap(px(5.0)).px(px(6.0)).py(px(3.0)).margin_left_neg_hack().rounded(px(5.0)).cursor_pointer().text_size(px(SMALL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg)).child(gpui::svg().data(icon.as_bytes()).size(px(12.0))).child(label.to_string()).on_click(on_click).into_any_element()
-}
-
-trait MarginLeftNegHack
-{
-    fn margin_left_neg_hack(self) -> Self;
-}
-
-impl<T: Styled> MarginLeftNegHack for T
-{
-    fn margin_left_neg_hack(self) -> Self
-    {
-        self
-    }
+    div().id(SharedString::from(format!("link-{}-{}", label, icon.len()))).flex().flex_row().items_center().gap(px(5.0)).px(px(6.0)).py(px(3.0)).rounded(px(5.0)).cursor_pointer().text_size(px(SMALL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg)).child(gpui::svg().data(icon.as_bytes()).size(px(12.0))).child(label.to_string()).on_click(on_click).into_any_element()
 }
 
 #[allow(dead_code)]

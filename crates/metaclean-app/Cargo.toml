@@ -9,6 +9,7 @@ rust-version.workspace = true
 metaclean-core = { path = "../metaclean-core" }
 gpui.workspace = true
 gpui_platform.workspace = true
+parking_lot.workspace = true
 
 [lib]
 name = "metaclean_app"

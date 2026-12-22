@@ -128,5 +128,12 @@
 	"folder.files": "{count} dosya",
 	"folder.supportedFiles": "{count} desteklenen dosya",
 	"reveal.original": "Orijinali dosya yöneticisinde göster",
-	"reveal.cleanedCopy": "Temizlenmiş kopyayı dosya yöneticisinde göster"
+	"reveal.cleanedCopy": "Temizlenmiş kopyayı dosya yöneticisinde göster",
+	"settings.accent": "Vurgu rengi",
+	"settings.accent.custom": "Özel hex",
+	"settings.performance": "Performans",
+	"settings.performance.auto": "Otomatik",
+	"settings.performance.threads": "{n} iş parçacığı",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Bu format için henüz yerel temizleyici yok; orijinal değiştirilmedi"
 }

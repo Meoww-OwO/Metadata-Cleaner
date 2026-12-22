@@ -128,5 +128,12 @@
 	"folder.files": "{count} fájl",
 	"folder.supportedFiles": "{count} támogatott fájl",
 	"reveal.original": "Eredeti megjelenítése a fájlkezelőben",
-	"reveal.cleanedCopy": "Megtisztított másolat megjelenítése a fájlkezelőben"
+	"reveal.cleanedCopy": "Megtisztított másolat megjelenítése a fájlkezelőben",
+	"settings.accent": "Kiemelőszín",
+	"settings.accent.custom": "Egyéni hex",
+	"settings.performance": "Teljesítmény",
+	"settings.performance.auto": "Automatikus",
+	"settings.performance.threads": "{n} szál",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Ennek a formátumnak még nincs natív tisztítója; az eredeti változatlan maradt"
 }

@@ -128,5 +128,12 @@
 	"folder.files": "Ficheiros: {count}",
 	"folder.supportedFiles": "Ficheiros suportados: {count}",
 	"reveal.original": "Mostrar o original no gestor de ficheiros",
-	"reveal.cleanedCopy": "Mostrar a cópia limpa no gestor de ficheiros"
+	"reveal.cleanedCopy": "Mostrar a cópia limpa no gestor de ficheiros",
+	"settings.accent": "Cor de destaque",
+	"settings.accent.custom": "Código hexadecimal",
+	"settings.performance": "Desempenho",
+	"settings.performance.auto": "Automático",
+	"settings.performance.threads": "{n} threads",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Este formato ainda não tem limpador nativo; o original não foi alterado"
 }

@@ -128,5 +128,12 @@
 	"folder.files": "Súbory: {count}",
 	"folder.supportedFiles": "Podporované súbory: {count}",
 	"reveal.original": "Zobraziť originál v správcovi súborov",
-	"reveal.cleanedCopy": "Zobraziť vyčistenú kópiu v správcovi súborov"
+	"reveal.cleanedCopy": "Zobraziť vyčistenú kópiu v správcovi súborov",
+	"settings.accent": "Farba zvýraznenia",
+	"settings.accent.custom": "Vlastný hex",
+	"settings.performance": "Výkon",
+	"settings.performance.auto": "Automaticky",
+	"settings.performance.threads": "{n} vlákien",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Tento formát zatiaľ nemá natívny čistič; originál zostal nezmenený"
 }

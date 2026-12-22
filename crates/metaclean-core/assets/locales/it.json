@@ -128,5 +128,12 @@
 	"folder.files": "{count} file",
 	"folder.supportedFiles": "{count} file supportati",
 	"reveal.original": "Mostra l'originale nel gestore file",
-	"reveal.cleanedCopy": "Mostra la copia pulita nel gestore file"
+	"reveal.cleanedCopy": "Mostra la copia pulita nel gestore file",
+	"settings.accent": "Colore d'accento",
+	"settings.accent.custom": "Codice esadecimale",
+	"settings.performance": "Prestazioni",
+	"settings.performance.auto": "Automatico",
+	"settings.performance.threads": "{n} thread",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Questo formato non ha ancora un cleaner nativo; l'originale non è stato modificato"
 }

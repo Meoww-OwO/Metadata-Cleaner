@@ -128,5 +128,12 @@
 	"folder.files": "Файлів: {count}",
 	"folder.supportedFiles": "Підтримуваних файлів: {count}",
 	"reveal.original": "Показати оригінал у файловому менеджері",
-	"reveal.cleanedCopy": "Показати очищену копію у файловому менеджері"
+	"reveal.cleanedCopy": "Показати очищену копію у файловому менеджері",
+	"settings.accent": "Акцентний колір",
+	"settings.accent.custom": "Власний hex",
+	"settings.performance": "Продуктивність",
+	"settings.performance.auto": "Авто",
+	"settings.performance.threads": "{n} потоків",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Для цього формату ще немає нативного очищувача; оригінал не змінено"
 }

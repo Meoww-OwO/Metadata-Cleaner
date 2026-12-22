@@ -8,6 +8,7 @@ use std::rc::Rc;
 pub enum SettingsAction
 {
     Close,
+    ToggleLanguageMenu,
     SetThemeMode(ThemeMode),
     SetAccent(String),
     SetLanguage(String),
@@ -150,7 +151,8 @@ fn render_language(theme: &Theme, props: &SettingsDrawerProps, on_action: &Actio
 {
     let current = props.settings.language.clone();
     let current_name = props.languages.iter().find(|(code, _)| *code == current).map(|(_, name)| name.clone()).unwrap_or_else(|| props.labels.language_system.clone());
-    let select_box = div().flex().flex_row().items_center().justify_between().h(px(34.0)).px(px(10.0)).rounded(px(8.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla()).cursor_pointer().child(div().flex().flex_row().items_center().gap(px(6.0)).child(gpui::svg().data(ICON_GLOBE.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).child(div().text_size(px(13.0)).text_color(theme.text.to_hsla()).child(current_name))).child(gpui::svg().data(crate::assets::ICON_CHEVRON_DOWN.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla()));
+    let toggle_cb = clone_action(on_action, SettingsAction::ToggleLanguageMenu);
+    let select_box = div().id("language-select").flex().flex_row().items_center().justify_between().h(px(34.0)).px(px(10.0)).rounded(px(8.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla()).cursor_pointer().child(div().flex().flex_row().items_center().gap(px(6.0)).child(gpui::svg().data(ICON_GLOBE.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).child(div().text_size(px(13.0)).text_color(theme.text.to_hsla()).child(current_name))).child(gpui::svg().data(crate::assets::ICON_CHEVRON_DOWN.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).on_click(toggle_cb);
     let _ = &props.language_menu_open;
     let mut column = div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.language)).child(select_box);
     if props.language_menu_open

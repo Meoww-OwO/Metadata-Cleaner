@@ -25,6 +25,7 @@ impl PipelineConfig
     }
 }
 
+#[derive(Clone)]
 pub struct CancellationToken
 {
     cancelled: Arc<AtomicBool>,

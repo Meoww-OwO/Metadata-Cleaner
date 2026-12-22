@@ -128,5 +128,12 @@
 	"folder.files": "{count} Dateien",
 	"folder.supportedFiles": "{count} unterstützte Dateien",
 	"reveal.original": "Original im Dateimanager anzeigen",
-	"reveal.cleanedCopy": "Bereinigte Kopie im Dateimanager anzeigen"
+	"reveal.cleanedCopy": "Bereinigte Kopie im Dateimanager anzeigen",
+	"settings.accent": "Akzentfarbe",
+	"settings.accent.custom": "Benutzerdefinierter Hex-Wert",
+	"settings.performance": "Leistung",
+	"settings.performance.auto": "Automatisch",
+	"settings.performance.threads": "{n} Threads",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Für dieses Format gibt es noch keinen nativen Reiniger; das Original bleibt unverändert"
 }

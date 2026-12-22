@@ -128,5 +128,12 @@
 	"folder.files": "{count} fichiers",
 	"folder.supportedFiles": "{count} fichiers pris en charge",
 	"reveal.original": "Afficher l'original dans le gestionnaire de fichiers",
-	"reveal.cleanedCopy": "Afficher la copie nettoyée dans le gestionnaire de fichiers"
+	"reveal.cleanedCopy": "Afficher la copie nettoyée dans le gestionnaire de fichiers",
+	"settings.accent": "Couleur d'accent",
+	"settings.accent.custom": "Code hexadécimal",
+	"settings.performance": "Performance",
+	"settings.performance.auto": "Auto",
+	"settings.performance.threads": "{n} threads",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "Ce format n'a pas encore de nettoyeur natif ; l'original est inchangé"
 }

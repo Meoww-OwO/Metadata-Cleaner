@@ -128,5 +128,12 @@
 	"folder.files": "{count} 件のファイル",
 	"folder.supportedFiles": "{count} 件の対応ファイル",
 	"reveal.original": "ファイルマネージャーで元のファイルを表示",
-	"reveal.cleanedCopy": "ファイルマネージャーでクリーニング済みコピーを表示"
+	"reveal.cleanedCopy": "ファイルマネージャーでクリーニング済みコピーを表示",
+	"settings.accent": "アクセントカラー",
+	"settings.accent.custom": "カスタム hex",
+	"settings.performance": "パフォーマンス",
+	"settings.performance.auto": "自動",
+	"settings.performance.threads": "{n} スレッド",
+	"intake.chooseFilesShortcut": "Open files",
+	"outcome.unsupportedFormat": "この形式にはまだネイティブクリーナーがありません。元のファイルは変更されていません"
 }
