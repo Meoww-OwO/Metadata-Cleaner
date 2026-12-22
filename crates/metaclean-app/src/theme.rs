@@ -92,8 +92,8 @@ impl Rgb
     }
 }
 
-pub const ACCENT_LIGHT_FALLBACK: u32 = 0x0F766E;
-pub const ACCENT_DARK_FALLBACK: u32 = 0x5EEAD4;
+pub const ACCENT_LIGHT_FALLBACK: u32 = 0x007AFF;
+pub const ACCENT_DARK_FALLBACK: u32 = 0x007AFF;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Theme

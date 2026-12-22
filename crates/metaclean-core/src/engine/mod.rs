@@ -1,12 +1,15 @@
+pub mod bmp;
 pub mod gif;
 pub mod isobmff;
 pub mod jpeg;
 pub mod pdf;
 pub mod png;
+pub mod svg;
+pub mod tiff;
 pub mod webp;
 pub mod xmp;
 
-use crate::file_types::{extension_of_path, is_media_file, is_native_raster_file, is_pdf_file, is_raw_file, is_tiff_file};
+use crate::file_types::{extension_of_path, is_media_file, is_native_raster_file, is_pdf_file, is_raw_file};
 use crate::outcome::{CleanOutcome, CleanRequest, FailureKind, MetadataSnapshot, OutcomeKind, ProcessingStatus};
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime};
@@ -70,6 +73,9 @@ pub enum SupportedEngine
     Png,
     Webp,
     Gif,
+    Bmp,
+    Svg,
+    Tiff,
     Isobmff,
     Pdf,
     Unsupported,
@@ -88,6 +94,9 @@ pub fn engine_for_path(path: &Path) -> SupportedEngine
         ".png" => SupportedEngine::Png,
         ".webp" => SupportedEngine::Webp,
         ".gif" => SupportedEngine::Gif,
+        ".bmp" => SupportedEngine::Bmp,
+        ".svg" => SupportedEngine::Svg,
+        ".tif" | ".tiff" => SupportedEngine::Tiff,
         ".heic" | ".heif" | ".avif" | ".mp4" | ".mov" | ".m4a" | ".m4v" | ".3gp" => SupportedEngine::Isobmff,
         ".pdf" => SupportedEngine::Pdf,
         _ => SupportedEngine::Unsupported,
@@ -102,6 +111,9 @@ pub fn inspect_bytes(engine: SupportedEngine, data: &[u8]) -> Result<MetadataSna
         SupportedEngine::Png => png::inspect_bytes(data),
         SupportedEngine::Webp => webp::inspect_bytes(data),
         SupportedEngine::Gif => gif::inspect_bytes(data),
+        SupportedEngine::Bmp => bmp::inspect_bytes(data),
+        SupportedEngine::Svg => svg::inspect_bytes(data),
+        SupportedEngine::Tiff => tiff::inspect_bytes(data),
         SupportedEngine::Isobmff => isobmff::inspect_bytes(data),
         SupportedEngine::Pdf => pdf::inspect_bytes(data),
         SupportedEngine::Unsupported => Ok(MetadataSnapshot::empty()),
@@ -116,6 +128,9 @@ pub fn sanitize_bytes(engine: SupportedEngine, data: &[u8], options: SanitizeOpt
         SupportedEngine::Png => png::sanitize(data, options.preserve_orientation, options.preserve_color_profile, options.preserve_resolution),
         SupportedEngine::Webp => webp::sanitize(data, options.preserve_orientation, options.preserve_color_profile),
         SupportedEngine::Gif => gif::sanitize(data, options.preserve_color_profile),
+        SupportedEngine::Bmp => bmp::sanitize(data),
+        SupportedEngine::Svg => svg::sanitize(data),
+        SupportedEngine::Tiff => tiff::sanitize(data, options.preserve_orientation, options.preserve_color_profile, options.preserve_resolution),
         SupportedEngine::Isobmff => isobmff::sanitize(data),
         SupportedEngine::Pdf => pdf::sanitize(data),
         SupportedEngine::Unsupported => Ok(None),
@@ -165,10 +180,6 @@ fn unsupported_reason(path: &Path) -> String
     if is_raw_file(&name) && extension_of_path(path).as_deref() == Some(".raf")
     {
         return "RAF cleaning is not currently safe; the original was left unchanged".to_string();
-    }
-    if is_tiff_file(&name)
-    {
-        return "TIFF files have no native cleaner yet; the original was left unchanged".to_string();
     }
     if is_raw_file(&name)
     {
@@ -364,6 +375,12 @@ mod tests
         assert_eq!(engine_for_path(Path::new("a.png")), SupportedEngine::Png);
         assert_eq!(engine_for_path(Path::new("a.webp")), SupportedEngine::Webp);
         assert_eq!(engine_for_path(Path::new("a.gif")), SupportedEngine::Gif);
+        assert_eq!(engine_for_path(Path::new("a.bmp")), SupportedEngine::Bmp);
+        assert_eq!(engine_for_path(Path::new("a.BMP")), SupportedEngine::Bmp);
+        assert_eq!(engine_for_path(Path::new("a.svg")), SupportedEngine::Svg);
+        assert_eq!(engine_for_path(Path::new("a.tif")), SupportedEngine::Tiff);
+        assert_eq!(engine_for_path(Path::new("a.tiff")), SupportedEngine::Tiff);
+        assert_eq!(engine_for_path(Path::new("a.cr2")), SupportedEngine::Unsupported);
         assert_eq!(engine_for_path(Path::new("a.heic")), SupportedEngine::Isobmff);
         assert_eq!(engine_for_path(Path::new("a.avif")), SupportedEngine::Isobmff);
         assert_eq!(engine_for_path(Path::new("a.mp4")), SupportedEngine::Isobmff);

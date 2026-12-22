@@ -135,5 +135,7 @@
 	"settings.performance.auto": "Automat",
 	"settings.performance.threads": "{n} fire",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Acest format nu are încă un curățător nativ; originalul a rămas neschimbat"
+	"outcome.unsupportedFormat": "Acest format nu are încă un curățător nativ; originalul a rămas neschimbat",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done"
 }

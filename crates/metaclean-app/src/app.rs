@@ -17,10 +17,10 @@ use std::time::{Duration, Instant};
 
 use crate::assets::{BRAND_MARK_SVG, FONT_FAMILY, ICON_FOLDER, ICON_FILES, ICON_GEAR, ICON_PALETTE};
 use crate::components::empty_state::{render_empty_state, EmptyStateProps};
-use crate::components::file_table::{render_file_table, GroupNames, TableAction, TableCallback, TableLabels, TableProps};
+use crate::components::file_table::{render_file_table, GroupNames, TableAction, TableCallback, TableLabels, TableProgress, TableProps};
 use crate::components::settings_drawer::{render_settings_drawer, SettingsAction, SettingsDrawerProps, SettingsLabels};
 use crate::components::status_bar::{render_status_bar, StatusBarProps};
-use crate::components::toast::render_toast;
+use crate::components::toast::{render_toast, ToastKind};
 use crate::i18n::{language_choices, I18n};
 use crate::rows::{format_elapsed, sort_rows, FileRow, SortState};
 use crate::theme::Theme;
@@ -29,8 +29,11 @@ actions!(metaclean, [OpenFiles, OpenFolder, CloseOverlay, ClearFiles]);
 
 pub const TICK_INTERVAL_MS: u64 = 33;
 pub const TOAST_DURATION_MS: u64 = 2400;
+pub const TOAST_ANIMATION_MS: u64 = 180;
 pub const DEFAULT_ROW_HEIGHT: f32 = 46.0;
 pub const BACKDROP_ALPHA: f32 = 0.42;
+pub const MAX_CUSTOM_THREADS: usize = 64;
+pub const MIN_CUSTOM_THREADS: usize = 1;
 pub const SHORTCUT_OPEN_FILES: &str = "PLATFORM-o";
 pub const SHORTCUT_OPEN_FOLDER: &str = "PLATFORM-shift-o";
 pub const SHORTCUT_CLOSE_OVERLAY: &str = "escape";
@@ -77,7 +80,9 @@ pub struct MetaCleanApp
     pub show_language_menu: bool,
     pub drop_active: bool,
     toast_message: Option<SharedString>,
+    toast_kind: ToastKind,
     toast_at: Option<Instant>,
+    toast_serial: u64,
     running: bool,
     batch_ids: Vec<usize>,
     events: Option<Arc<Mutex<PipelineEvents>>>,
@@ -85,6 +90,8 @@ pub struct MetaCleanApp
     started_at: Option<Instant>,
     elapsed_secs: u64,
     finished_elapsed: Option<u64>,
+    completed_count: usize,
+    total_count: usize,
     ticker_active: bool,
     focus_handle: FocusHandle,
     last_directory: Option<PathBuf>,
@@ -117,7 +124,9 @@ impl MetaCleanApp
             show_language_menu: false,
             drop_active: false,
             toast_message: None,
+            toast_kind: ToastKind::Info,
             toast_at: None,
+            toast_serial: 0,
             running: false,
             batch_ids: Vec::new(),
             events: None,
@@ -125,6 +134,8 @@ impl MetaCleanApp
             started_at: None,
             elapsed_secs: 0,
             finished_elapsed: None,
+            completed_count: 0,
+            total_count: 0,
             ticker_active: false,
             focus_handle: cx.focus_handle(),
             last_directory: None,
@@ -138,8 +149,15 @@ impl MetaCleanApp
 
     fn show_toast(&mut self, message: String)
     {
+        self.show_toast_kind(message, ToastKind::Info);
+    }
+
+    fn show_toast_kind(&mut self, message: String, kind: ToastKind)
+    {
         self.toast_message = Some(message.into());
+        self.toast_kind = kind;
         self.toast_at = Some(Instant::now());
+        self.toast_serial += 1;
     }
 
     fn reindex_rows(&mut self)
@@ -278,7 +296,9 @@ impl MetaCleanApp
         let done_events = Arc::clone(&shared);
         let token = CancellationToken::new();
         let worker_token = token.clone();
-        let worker_count = self.settings.concurrency.unwrap_or_else(|| PipelineConfig::auto().worker_count).max(1);
+        let worker_count = sanitize_concurrency(self.settings.concurrency).unwrap_or_else(|| self.auto_thread_count()).max(1);
+        self.total_count = requests.len();
+        self.completed_count = 0;
         std::thread::spawn(move || {
             let pipeline = Pipeline::new(PipelineConfig { worker_count });
             pipeline.run(requests, metaclean_core::engine::clean_file, move |event| {
@@ -345,6 +365,7 @@ impl MetaCleanApp
                 continue;
             };
             self.apply_outcome(position, event.outcome);
+            self.completed_count += 1;
             changed.push(position);
         }
         if !changed.is_empty()
@@ -458,6 +479,10 @@ impl MetaCleanApp
         self.started_at = None;
         self.elapsed_secs = 0;
         self.finished_elapsed = None;
+        self.elapsed_secs = 0;
+        self.finished_elapsed = None;
+        self.completed_count = 0;
+        self.total_count = 0;
         cx.notify();
     }
 
@@ -489,10 +514,21 @@ impl MetaCleanApp
             SettingsAction::ToggleSaveAsCopy => self.settings.save_as_copy = !self.settings.save_as_copy,
             SettingsAction::ToggleTimestamps => self.settings.preserve_timestamps = !self.settings.preserve_timestamps,
             SettingsAction::ToggleRemoveXattrs => self.settings.remove_xattrs = !self.settings.remove_xattrs,
-            SettingsAction::SetConcurrency(value) => self.settings.concurrency = value,
+            SettingsAction::SetConcurrency(value) => self.settings.concurrency = sanitize_concurrency(value),
+            SettingsAction::StepConcurrency(direction) => {
+                let current = self.settings.concurrency.unwrap_or_else(|| self.auto_thread_count()).max(MIN_CUSTOM_THREADS) as i32;
+                let next = (current + direction).clamp(MIN_CUSTOM_THREADS as i32, MAX_CUSTOM_THREADS as i32) as usize;
+                self.settings.concurrency = Some(next);
+            }
         }
+        self.settings.validate();
         let _ = save_settings(&self.settings);
         cx.notify();
+    }
+
+    pub fn auto_thread_count(&self) -> usize
+    {
+        PipelineConfig::auto().worker_count
     }
 
     fn settings_labels(&self) -> SettingsLabels
@@ -512,6 +548,7 @@ impl MetaCleanApp
             performance: tr("settings.performance"),
             concurrency_auto: tr("settings.performance.auto"),
             concurrency_value: tr("settings.performance.threads"),
+            concurrency_custom: tr("settings.performance.custom"),
             preserve_orientation: (tr("settings.preserveOrientation.label"), tr("settings.preserveOrientation.description")),
             preserve_color_profile: (tr("settings.preserveColorProfile.label"), tr("settings.preserveColorProfile.description")),
             preserve_resolution: (tr("settings.preserveResolution.label"), tr("settings.preserveResolution.description")),
@@ -606,6 +643,22 @@ impl MetaCleanApp
         }
         else
         {
+            let total = self.rows.len();
+            let finished = self.rows.iter().filter(|row| row_is_finished(row)).count();
+            let processing = self.rows.iter().filter(|row| matches!(row.status, ProcessingStatus::Reading | ProcessingStatus::Processing)).count();
+            let cleaned = self.rows.iter().filter(|row| row.is_cleaned()).count();
+            let failed = self.rows.iter().filter(|row| row.status == ProcessingStatus::Error).count();
+            let progress = TableProgress {
+                total,
+                finished,
+                processing,
+                cleaned,
+                failed,
+                running: self.running,
+                drop_active: self.drop_active,
+                drop_label: self.i18n.tr("empty.dropActive").into(),
+                all_done_label: self.i18n.tr("statusBar.allDone").into(),
+            };
             render_file_table(TableProps {
                 theme: theme.clone(),
                 labels: self.table_labels(),
@@ -613,6 +666,7 @@ impl MetaCleanApp
                 sort: self.sort,
                 expanded_row: self.expanded_row,
                 list_state: self.list_state.clone(),
+                progress,
                 on_action: self.table_callback(cx),
             })
         }
@@ -631,6 +685,7 @@ impl Render for MetaCleanApp
             summary,
             clear_label: self.i18n.tr("statusBar.clear").into(),
             settings_open: self.show_settings,
+            running: self.running,
             on_toggle_settings: Box::new(cx.listener(|this, _event, _window, cx| {
                 this.show_settings = !this.show_settings;
                 if !this.show_settings
@@ -696,7 +751,7 @@ impl Render for MetaCleanApp
                 style
             });
 
-        if let Some(toast) = render_toast(&theme, self.toast_message.clone())
+        if let Some(toast) = render_toast(&theme, self.toast_message.clone(), self.toast_kind, self.toast_serial)
         {
             root = root.child(toast);
         }
@@ -718,7 +773,6 @@ impl Render for MetaCleanApp
                 labels,
                 is_mac: cfg!(target_os = "macos"),
                 language_menu_open: self.show_language_menu,
-                accent_menu_open: false,
                 languages,
                 on_action: action_cb,
             });
@@ -738,6 +792,15 @@ pub type DrawerActionCallback = Rc<dyn Fn(SettingsAction, &mut Window, &mut App)
 pub fn system_is_dark(window: &Window) -> bool
 {
     matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark)
+}
+
+pub fn sanitize_concurrency(value: Option<usize>) -> Option<usize>
+{
+    match value
+    {
+        Some(0) | None => None,
+        Some(threads) => Some(threads.min(MAX_CUSTOM_THREADS)),
+    }
 }
 
 pub fn file_category_label(category: Option<FileCategory>) -> &'static str

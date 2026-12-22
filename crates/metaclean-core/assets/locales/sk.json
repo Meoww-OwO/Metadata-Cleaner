@@ -135,5 +135,7 @@
 	"settings.performance.auto": "Automaticky",
 	"settings.performance.threads": "{n} vlákien",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Tento formát zatiaľ nemá natívny čistič; originál zostal nezmenený"
+	"outcome.unsupportedFormat": "Tento formát zatiaľ nemá natívny čistič; originál zostal nezmenený",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done"
 }

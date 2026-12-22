@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 pub const SETTINGS_DIR_NAME: &str = "metaclean";
 pub const SETTINGS_FILE_NAME: &str = "settings.json";
-pub const DEFAULT_ACCENT_COLOR: &str = "#0F766E";
+pub const DEFAULT_ACCENT_COLOR: &str = "#007AFF";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

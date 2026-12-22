@@ -135,5 +135,7 @@
 	"settings.performance.auto": "Auto",
 	"settings.performance.threads": "{n} tråde",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Dette format har endnu ingen indbygget renser; originalen er uændret"
+	"outcome.unsupportedFormat": "Dette format har endnu ingen indbygget renser; originalen er uændret",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done"
 }

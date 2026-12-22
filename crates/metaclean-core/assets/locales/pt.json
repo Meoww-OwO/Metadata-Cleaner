@@ -135,5 +135,7 @@
 	"settings.performance.auto": "Automático",
 	"settings.performance.threads": "{n} threads",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Este formato ainda não tem limpador nativo; o original não foi alterado"
+	"outcome.unsupportedFormat": "Este formato ainda não tem limpador nativo; o original não foi alterado",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done"
 }

@@ -135,5 +135,7 @@
 	"settings.performance.auto": "تلقائي",
 	"settings.performance.threads": "{n} خيوط",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "لا يزال هذا التنسيق بلا منظف أصلي؛ بقي الملف الأصلي دون تغيير"
+	"outcome.unsupportedFormat": "لا يزال هذا التنسيق بلا منظف أصلي؛ بقي الملف الأصلي دون تغيير",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done"
 }

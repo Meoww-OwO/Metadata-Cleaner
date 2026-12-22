@@ -47,6 +47,16 @@ pub const ICON_PALETTE: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBo
 
 pub const ICON_GLOBE: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18\"/><path d=\"M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z\"/></svg>";
 
+pub const ICON_PLUS: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>";
+
+pub const ICON_MINUS: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\"><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>";
+
+pub const ICON_CLOCK: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><polyline points=\"12 7 12 12 15.5 14\"/></svg>";
+
+pub const ICON_FILE_CHECK: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 3 14 8 19 8\"/><polyline points=\"9 14.5 11 16.5 15 12\"/></svg>";
+
+pub const ICON_SHIELD: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6z\"/></svg>";
+
 pub fn embedded_fonts() -> Vec<std::borrow::Cow<'static, [u8]>>
 {
     vec![
@@ -82,7 +92,7 @@ mod tests
     #[test]
     fn all_icons_are_svg_documents()
     {
-        let icons = [ICON_GEAR, ICON_CLOSE, ICON_FILES, ICON_FOLDER, ICON_CHEVRON_RIGHT, ICON_CHEVRON_DOWN, ICON_CHECK, ICON_ERROR, ICON_DOT, ICON_SPINNER, ICON_SUN, ICON_MONITOR, ICON_MOON, ICON_REVEAL, ICON_COPY, ICON_SEARCH, ICON_ARROW_UP, ICON_ARROW_DOWN, ICON_PALETTE, ICON_GLOBE];
+        let icons = [ICON_GEAR, ICON_CLOSE, ICON_FILES, ICON_FOLDER, ICON_CHEVRON_RIGHT, ICON_CHEVRON_DOWN, ICON_CHECK, ICON_ERROR, ICON_DOT, ICON_SPINNER, ICON_SUN, ICON_MONITOR, ICON_MOON, ICON_REVEAL, ICON_COPY, ICON_SEARCH, ICON_ARROW_UP, ICON_ARROW_DOWN, ICON_PALETTE, ICON_GLOBE, ICON_PLUS, ICON_MINUS, ICON_CLOCK, ICON_FILE_CHECK, ICON_SHIELD];
         for icon in icons
         {
             assert!(icon.starts_with("<svg"));

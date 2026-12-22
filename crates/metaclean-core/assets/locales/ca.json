@@ -135,5 +135,7 @@
 	"settings.performance.auto": "Automàtic",
 	"settings.performance.threads": "{n} fils",
 	"intake.chooseFilesShortcut": "Open files",
-	"outcome.unsupportedFormat": "Aquest format encara no té un netejador natiu; l'original no s'ha modificat"
+	"outcome.unsupportedFormat": "Aquest format encara no té un netejador natiu; l'original no s'ha modificat",
+	"settings.performance.custom": "Custom: {n} threads",
+	"statusBar.allDone": "All done"
 }

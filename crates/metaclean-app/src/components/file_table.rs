@@ -1,9 +1,10 @@
-﻿use crate::assets::{FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL};
+﻿use crate::assets::{FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL, ICON_SPINNER};
 use crate::rows::{format_file_size, sanitize_display_name, FileRow, SortKey, SortState};
 use crate::theme::Theme;
-use gpui::{div, px, AnyElement, FontWeight, Hsla, InteractiveElement, IntoElement, ListAlignment, ListState, ParentElement, SharedString, StatefulInteractiveElement, Styled};
+use gpui::{div, px, Animation, AnimationExt, AnyElement, FontWeight, InteractiveElement, IntoElement, ListState, ParentElement, SharedString, StatefulInteractiveElement, Styled};
 use metaclean_core::outcome::{FailureKind, MetadataSnapshot, OutcomeKind, ProcessingStatus};
 use std::rc::Rc;
+use std::time::Duration;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TableAction
@@ -77,6 +78,19 @@ impl GroupNames
     }
 }
 
+pub struct TableProgress
+{
+    pub total: usize,
+    pub finished: usize,
+    pub processing: usize,
+    pub cleaned: usize,
+    pub failed: usize,
+    pub running: bool,
+    pub drop_active: bool,
+    pub drop_label: SharedString,
+    pub all_done_label: SharedString,
+}
+
 pub struct TableProps
 {
     pub theme: Theme,
@@ -85,30 +99,37 @@ pub struct TableProps
     pub sort: Option<SortState>,
     pub expanded_row: Option<usize>,
     pub list_state: ListState,
+    pub progress: TableProgress,
     pub on_action: TableCallback,
 }
 
-const COLUMN_STATUS: f32 = 30.0;
+const COLUMN_STATUS: f32 = 32.0;
 const COLUMN_TYPE: f32 = 74.0;
 const COLUMN_SIZE: f32 = 92.0;
 const COLUMN_BEFORE: f32 = 60.0;
 const COLUMN_AFTER: f32 = 60.0;
-const COLUMN_CHEVRON: f32 = 26.0;
-const ROW_PADDING_X: f32 = 14.0;
-const HEADER_HEIGHT: f32 = 32.0;
-const ROW_BASE_HEIGHT: f32 = 46.0;
+const COLUMN_CHEVRON: f32 = 28.0;
+const ROW_PADDING_X: f32 = 16.0;
+const HEADER_HEIGHT: f32 = 34.0;
+const ROW_BASE_HEIGHT: f32 = 48.0;
 const HEADER_FONT_SIZE: f32 = 11.0;
 const NAME_FONT_SIZE: f32 = 14.0;
 const SMALL_FONT_SIZE: f32 = 12.0;
 const PILL_FONT_SIZE: f32 = 10.0;
-const PILL_WIDTH: f32 = 46.0;
-const EXPAND_INDENT: f32 = 30.0;
+const EXPAND_INDENT: f32 = 34.0;
+const EXPAND_FIELD_NAME_WIDTH: f32 = 190.0;
+const SPINNER_PERIOD_MS: u64 = 900;
+const PROGRESS_BAR_HEIGHT: f32 = 4.0;
+const PROGRESS_PANEL_PADDING_X: f32 = 16.0;
+const PROGRESS_PANEL_PADDING_Y: f32 = 10.0;
+const PROGRESS_PANEL_GAP: f32 = 8.0;
 
 pub fn render_file_table(props: TableProps) -> AnyElement
 {
     let theme = props.theme.clone();
     let labels = props.labels.clone();
     let on_action = props.on_action.clone();
+    let progress_bar = render_progress_panel(&theme, &props.progress);
     let header = render_header(&theme, &labels, props.sort, &on_action);
     let rows_snapshot: Rc<Vec<FileRow>> = Rc::new(props.rows);
     let expanded_row = props.expanded_row;
@@ -123,12 +144,52 @@ pub fn render_file_table(props: TableProps) -> AnyElement
         };
         render_row(index, row, expanded_row == Some(row.id), &theme_for_rows, &labels_for_rows, &action_for_rows)
     }).size_full();
-    div().size_full().flex().flex_col().font_family(FONT_FAMILY).child(header).child(div().flex_1().min_h(px(0.0)).child(row_list)).into_any_element()
+    div().size_full().flex().flex_col().font_family(FONT_FAMILY).child(progress_bar).child(header).child(div().flex_1().min_h(px(0.0)).child(row_list)).into_any_element()
+}
+
+fn render_progress_panel(theme: &Theme, progress: &TableProgress) -> AnyElement
+{
+    let ratio = if progress.total == 0 { 0.0 } else { progress.finished as f32 / progress.total as f32 };
+    let status_text = if progress.running
+    {
+        let percent = (ratio * 100.0).round() as u32;
+        format!("{} / {}  |  {}%", progress.finished, progress.total, percent)
+    }
+    else if progress.failed > 0
+    {
+        format!("{} - {}", progress.all_done_label, progress.failed)
+    }
+    else
+    {
+        progress.all_done_label.clone().to_string()
+    };
+    let status_color = if progress.drop_active || progress.running { theme.action.to_hsla() } else { theme.text_secondary.to_hsla() };
+    let stats = div().flex().flex_row().items_center().gap(px(12.0));
+    let mut stats = stats;
+    stats = stats.child(div().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(status_color).child(status_text));
+    if progress.processing > 0
+    {
+        stats = stats.child(div().text_size(px(11.0)).text_color(theme.text_faint.to_hsla()).child(format!("{} processing", progress.processing)));
+    }
+    let mut panel = div().flex_none().flex().flex_col().gap(px(PROGRESS_PANEL_GAP)).px(px(PROGRESS_PANEL_PADDING_X)).py(px(PROGRESS_PANEL_PADDING_Y)).bg(if progress.drop_active { theme.surface.to_hsla() } else { theme.background.to_hsla() });
+    if progress.drop_active
+    {
+        let drop_row = div().flex().flex_row().items_center().justify_center().gap(px(8.0)).py(px(6.0)).child(gpui::svg().data(ICON_SPINNER.as_bytes()).size(px(14.0)).text_color(theme.action.to_hsla())).child(div().text_size(px(13.0)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).child(progress.drop_label.clone()));
+        panel = panel.child(drop_row);
+    }
+    panel = panel.child(stats);
+    let track_color = theme.surface.to_hsla();
+    let fill_color = if progress.failed > 0 && !progress.running { theme.warning.to_hsla() } else { theme.action.to_hsla() };
+    let fill_width = (ratio.clamp(0.0, 1.0) * 100.0).max(if progress.running && progress.finished == 0 { 4.0 } else { 0.0 });
+    let fill = div().h(px(PROGRESS_BAR_HEIGHT)).rounded(px(PROGRESS_BAR_HEIGHT / 2.0)).bg(fill_color).w(gpui::relative(fill_width / 100.0));
+    let track = div().h(px(PROGRESS_BAR_HEIGHT)).w_full().rounded(px(PROGRESS_BAR_HEIGHT / 2.0)).bg(track_color).child(fill);
+    panel = panel.child(track);
+    panel.into_any_element()
 }
 
 fn render_header(theme: &Theme, labels: &TableLabels, sort: Option<SortState>, on_action: &TableCallback) -> AnyElement
 {
-    let mut header = div().h(px(HEADER_HEIGHT)).flex_none().flex().flex_row().items_center().px(px(ROW_PADDING_X)).bg(theme.background.to_hsla()).border_b_1().border_color(theme.border.to_hsla());
+    let mut header = div().h(px(HEADER_HEIGHT)).flex_none().flex().flex_row().items_center().px(px(ROW_PADDING_X)).bg(theme.background.to_hsla()).border_b_1().border_color(theme.border.to_hsla()).border_t_1();
     header = header.child(div().w(px(COLUMN_STATUS)).flex_none());
     let keys = [SortKey::Name, SortKey::Type, SortKey::Size, SortKey::Before, SortKey::After];
     for (column_index, key) in keys.iter().enumerate()
@@ -146,18 +207,18 @@ fn render_header(theme: &Theme, labels: &TableLabels, sort: Option<SortState>, o
         };
         let arrow = if active { Some(if ascending { ICON_ARROW_UP } else { ICON_ARROW_DOWN }) } else { None };
         let hover_color = theme.text.to_hsla();
+        let base_color = if active { theme.text.to_hsla() } else { theme.text_secondary.to_hsla() };
         let cb = {
             let cb = on_action.clone();
             let key = *key;
             move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::Sort(key), window, cx)
         };
-        let mut cell = div().flex().flex_row().items_center().gap(px(4.0)).cursor_pointer().text_size(px(HEADER_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(label).hover(move |style| style.text_color(hover_color));
+        let mut cell = div().flex().flex_row().items_center().gap(px(4.0)).cursor_pointer().text_size(px(HEADER_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(base_color).child(label).hover(move |style| style.text_color(hover_color));
         if let Some(arrow_icon) = arrow
         {
-            cell = cell.child(gpui::svg().data(arrow_icon.as_bytes()).size(px(11.0)).text_color(theme.text_secondary.to_hsla()));
+            cell = cell.child(gpui::svg().data(arrow_icon.as_bytes()).size(px(11.0)).text_color(theme.action.to_hsla()));
         }
-        let _ = &labels.sort_ascending;
-        let _ = &labels.sort_descending;
+        let _ = (&labels.sort_ascending, &labels.sort_descending);
         header = header.child(width_style.id(SharedString::from(format!("sort-header-{:?}", key))).child(cell).on_click(cb));
     }
     header = header.child(div().w(px(COLUMN_CHEVRON)).flex_none());
@@ -168,15 +229,17 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
 {
     let is_error = row.status == ProcessingStatus::Error;
     let is_processing = matches!(row.status, ProcessingStatus::Reading | ProcessingStatus::Processing);
+    let is_pending = row.status == ProcessingStatus::Pending;
     let name = sanitize_display_name(&row.name);
     let status_icon = status_icon_element(row, theme);
-    let name_color = if is_error { theme.error.to_hsla() } else if row.status == ProcessingStatus::Pending { theme.text_secondary.to_hsla() } else { theme.text.to_hsla() };
+    let name_color = if is_error { theme.error.to_hsla() } else if is_pending { theme.text_secondary.to_hsla() } else { theme.text.to_hsla() };
     let hover_bg = theme.surface.to_hsla();
 
-    let mut name_stack = div().flex().flex_col().flex_1().min_w(px(0.0)).child(div().text_size(px(NAME_FONT_SIZE)).font_weight(FontWeight::MEDIUM).text_color(name_color).truncate().child(name.clone()));
+    let mut name_stack = div().flex().flex_col().min_w(px(0.0)).gap(px(1.0)).child(div().text_size(px(NAME_FONT_SIZE)).font_weight(FontWeight::MEDIUM).text_color(name_color).truncate().child(name.clone()));
     if let Some(summary) = outcome_summary(row, labels, theme)
     {
-        name_stack = name_stack.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(if is_error { theme.error.to_hsla() } else { theme.text_secondary.to_hsla() }).truncate().child(summary));
+        let summary_color = if is_error { theme.error.to_hsla() } else if row.is_cleaned() { theme.action.to_hsla() } else { theme.text_secondary.to_hsla() };
+        name_stack = name_stack.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(summary_color).truncate().child(summary));
     }
     if let Some(detail) = error_detail_text(row, labels)
         && is_error
@@ -184,17 +247,20 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
     {
         name_stack = name_stack.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(detail));
     }
+    let name_column = div().flex_1().min_w(px(0.0)).flex().flex_col().child(name_stack);
 
     let type_pill = {
         let pill_label = row.type_label();
-        div().w(px(COLUMN_TYPE - 8.0)).flex_none().flex().flex_row().items_center().justify_start().child(div().h(px(18.0)).px(px(6.0)).flex().items_center().justify_center().rounded(px(4.0)).bg(theme.pill_background.to_hsla()).text_size(px(PILL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.pill_text.to_hsla()).child(pill_label))
+        let pill = div().h(px(20.0)).px(px(7.0)).flex().items_center().justify_center().rounded(px(5.0)).bg(theme.pill_background.to_hsla()).text_size(px(PILL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.pill_text.to_hsla()).child(if pill_label.len() > 5 { pill_label.chars().take(5).collect::<String>() } else { pill_label });
+        div().w(px(COLUMN_TYPE - 8.0)).flex_none().flex().flex_row().items_center().child(pill)
     };
-    let _ = PILL_WIDTH;
     let size_cell = div().w(px(COLUMN_SIZE)).flex_none().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(format_file_size(row.size_bytes));
     let before_cell = div().w(px(COLUMN_BEFORE)).flex_none().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(count_text(row.before_count()));
-    let after_cell = div().w(px(COLUMN_AFTER)).flex_none().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(count_text(row.after_count()));
+    let after_value = row.after_count();
+    let after_color = if after_value.is_some() && before_value_removed(row) > 0 { theme.action.to_hsla() } else { theme.text_secondary.to_hsla() };
+    let after_cell = div().w(px(COLUMN_AFTER)).flex_none().text_size(px(SMALL_FONT_SIZE)).font_weight(if before_value_removed(row) > 0 { FontWeight::SEMIBOLD } else { FontWeight::NORMAL }).text_color(after_color).child(count_text(after_value));
 
-    let mut row_body = div().w_full().flex().flex_row().items_center().gap(px(0.0)).child(div().w(px(COLUMN_STATUS)).flex_none().flex().items_center().child(status_icon)).child(name_stack).child(type_pill).child(size_cell).child(before_cell).child(after_cell);
+    let mut row_body = div().w_full().flex().flex_row().items_center().child(div().w(px(COLUMN_STATUS)).flex_none().flex().items_center().child(status_icon)).child(name_column).child(type_pill).child(size_cell).child(before_cell).child(after_cell);
 
     if row.is_expandable()
     {
@@ -203,15 +269,16 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
     }
     else if is_processing
     {
-        row_body = row_body.child(div().w(px(COLUMN_CHEVRON)).flex_none().flex().items_center().justify_center().child(gpui::svg().data(crate::assets::ICON_SPINNER.as_bytes()).size(px(13.0)).text_color(theme.action.to_hsla())));
+        let spinner = gpui::svg().data(ICON_SPINNER.as_bytes()).size(px(14.0)).text_color(theme.action.to_hsla()).with_animation(SharedString::from(format!("row-spin-{}", row.id)), Animation::new(Duration::from_millis(SPINNER_PERIOD_MS)).repeat(), |svg, delta| svg.with_transformation(gpui::Transformation::rotate(gpui::Radians(std::f32::consts::TAU * delta))));
+        row_body = row_body.child(div().w(px(COLUMN_CHEVRON)).flex_none().flex().items_center().justify_center().child(spinner));
     }
     else
     {
         row_body = row_body.child(div().w(px(COLUMN_CHEVRON)).flex_none());
     }
 
-    let row_bg = if is_error { theme.surface.with_alpha(0.6) } else { theme.background.with_alpha(0.0) };
-    let mut container = div().id(SharedString::from(format!("file-row-{}", index))).w_full().flex().flex_col().bg(row_bg).border_b_1().border_color(theme.border.to_hsla()).hover(move |style| style.bg(hover_bg));
+    let row_bg = if is_error { theme.error.with_alpha(0.06) } else if expanded { theme.surface.with_alpha(0.6) } else { theme.background.with_alpha(0.0) };
+    let mut container = div().id(SharedString::from(format!("file-row-{}", index))).w_full().flex().flex_col().bg(row_bg).border_b_1().border_color(theme.border.with_alpha(0.7)).hover(move |style| style.bg(hover_bg));
     if row.is_expandable()
     {
         let toggle_cb = {
@@ -224,9 +291,20 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
     container = container.child(div().w_full().min_h(px(ROW_BASE_HEIGHT)).flex().items_center().px(px(ROW_PADDING_X)).py(px(4.0)).child(row_body));
     if expanded
     {
-        container = container.child(render_expansion(row, theme, labels, on_action));
+        let expansion = render_expansion(row, theme, labels, on_action);
+        let animated = div().with_animation(SharedString::from(format!("row-expand-{}", row.id)), Animation::new(Duration::from_millis(160)).with_easing(gpui::ease_out_quint()), |element, delta| element.opacity(delta));
+        container = container.child(animated.child(expansion));
     }
     container.into_any_element()
+}
+
+fn before_value_removed(row: &FileRow) -> usize
+{
+    match (row.before_count(), row.after_count())
+    {
+        (Some(before), Some(after)) if before > after => before - after,
+        _ => row.removed_fields,
+    }
 }
 
 fn status_icon_element(row: &FileRow, theme: &Theme) -> AnyElement
@@ -234,7 +312,7 @@ fn status_icon_element(row: &FileRow, theme: &Theme) -> AnyElement
     match row.status
     {
         ProcessingStatus::Pending => gpui::svg().data(ICON_DOT.as_bytes()).size(px(12.0)).text_color(theme.text_faint.to_hsla()).into_any_element(),
-        ProcessingStatus::Reading | ProcessingStatus::Processing => gpui::svg().data(crate::assets::ICON_SPINNER.as_bytes()).size(px(15.0)).text_color(theme.action.to_hsla()).into_any_element(),
+        ProcessingStatus::Reading | ProcessingStatus::Processing => gpui::svg().data(ICON_SPINNER.as_bytes()).size(px(15.0)).text_color(theme.action.to_hsla()).with_animation(SharedString::from(format!("status-spin-{}", row.id)), Animation::new(Duration::from_millis(SPINNER_PERIOD_MS)).repeat(), |svg, delta| svg.with_transformation(gpui::Transformation::rotate(gpui::Radians(std::f32::consts::TAU * delta)))).into_any_element(),
         ProcessingStatus::Complete | ProcessingStatus::NoMetadataFound => {
             let color = if row.is_cleaned() { theme.cleaned.to_hsla() } else { theme.text_secondary.to_hsla() };
             gpui::svg().data(ICON_CHECK.as_bytes()).size(px(15.0)).text_color(color).into_any_element()
@@ -309,7 +387,7 @@ fn error_detail_text(row: &FileRow, labels: &TableLabels) -> Option<String>
 
 fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_action: &TableCallback) -> AnyElement
 {
-    let mut body = div().flex().flex_col().gap(px(8.0)).pl(px(EXPAND_INDENT)).pr(px(ROW_PADDING_X)).pb(px(12.0)).pt(px(4.0));
+    let mut body = div().flex().flex_col().gap(px(8.0)).pl(px(EXPAND_INDENT)).pr(px(ROW_PADDING_X)).pb(px(14.0)).pt(px(2.0));
     if row.status == ProcessingStatus::Error
     {
         if let Some(detail) = error_detail_text(row, labels)
@@ -333,7 +411,7 @@ fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_actio
     else
     {
         let groups = metaclean_core::metadata_diff::compute_metadata_diff(&before.tags, &after.tags);
-        if groups.is_empty()
+        if groups.is_empty() && before.is_empty() && after.is_empty()
         {
             body = body.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(labels.no_metadata_found.clone()));
         }
@@ -341,14 +419,15 @@ fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_actio
         {
             let friendly = labels.group_names.by_key(&group.friendly_name_key).to_string();
             let header_text = labels.group_header.replace("{groupName}", &friendly).replace("{removed}", &group.removed_count.to_string()).replace("{total}", &group.total_count.to_string());
-            let mut group_block = div().flex().flex_col().gap(px(4.0)).child(div().text_size(px(HEADER_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(header_text.to_uppercase())).child(render_fields(&group, theme, labels));
+            let group_heading = div().flex().flex_row().items_center().justify_between().child(div().text_size(px(HEADER_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(header_text.to_uppercase()));
+            let mut group_block = div().flex().flex_col().gap(px(5.0)).child(group_heading).child(render_fields(&group, theme, labels));
             let copy_text = build_copy_text(&group);
             let copy_cb = {
                 let cb = on_action.clone();
                 let text = copy_text.clone();
                 move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::CopyText(text.clone()), window, cx)
             };
-            group_block = group_block.child(action_link(theme, ICON_COPY, &labels.copy_all, copy_cb));
+            group_block = group_block.child(div().flex().flex_row().child(action_link(theme, ICON_COPY, &labels.copy_all, copy_cb)));
             body = body.child(group_block);
         }
     }
@@ -359,21 +438,24 @@ fn render_expansion(row: &FileRow, theme: &Theme, labels: &TableLabels, on_actio
         move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::Reveal(id), window, cx)
     };
     let reveal_label = if is_copy { &labels.reveal_cleaned_copy } else { &labels.reveal_original };
-    body = body.child(action_link(theme, ICON_REVEAL, reveal_label, reveal_cb));
+    body = body.child(div().flex().flex_row().child(action_link(theme, ICON_REVEAL, reveal_label, reveal_cb)));
     body.into_any_element()
 }
 
 fn render_fields(group: &metaclean_core::metadata_diff::MetadataDiffGroup, theme: &Theme, labels: &TableLabels) -> AnyElement
 {
-    let mut fields = div().flex().flex_col().gap(px(2.0)).rounded(px(6.0)).bg(theme.background.to_hsla()).border_1().border_color(theme.border.to_hsla()).px(px(8.0)).py(px(6.0));
+    let mut fields = div().flex().flex_col().gap(px(1.0)).rounded(px(8.0)).bg(theme.background.to_hsla()).border_1().border_color(theme.border.to_hsla()).px(px(10.0)).py(px(6.0));
     for field in &group.fields
     {
-        let badge_color = if field.removed { theme.cleaned.to_hsla() } else { theme.text_faint.to_hsla() };
+        let removed_color = theme.action.to_hsla();
+        let preserved_color = theme.text_faint.to_hsla();
+        let badge_color = if field.removed { removed_color } else { preserved_color };
+        let badge_bg = if field.removed { theme.action.with_alpha(0.14) } else { theme.surface.to_hsla() };
         let badge_text = if field.removed { labels.field_removed.clone() } else { labels.field_preserved.clone() };
-        let name_cell = div().w(px(180.0)).flex_none().text_size(px(SMALL_FONT_SIZE)).font_family(crate::assets::FONT_FAMILY).font_weight(FontWeight::SEMIBOLD).text_color(theme.text.to_hsla()).truncate().child(field.name.clone());
+        let name_cell = div().w(px(EXPAND_FIELD_NAME_WIDTH)).flex_none().text_size(px(SMALL_FONT_SIZE)).font_family(FONT_FAMILY).font_weight(FontWeight::SEMIBOLD).text_color(theme.text.to_hsla()).truncate().child(field.name.clone());
         let value_cell = div().flex_1().min_w(px(0.0)).text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).truncate().child(sanitize_display_name(&field.value));
-        let badge = div().flex_none().text_size(px(10.0)).font_weight(FontWeight::SEMIBOLD).text_color(badge_color).child(badge_text);
-        fields = fields.child(div().flex().flex_row().items_center().gap(px(8.0)).child(name_cell).child(value_cell).child(badge));
+        let badge = div().flex_none().px(px(6.0)).py(px(2.0)).rounded(px(5.0)).bg(badge_bg).text_size(px(10.0)).font_weight(FontWeight::SEMIBOLD).text_color(badge_color).child(badge_text);
+        fields = fields.child(div().flex().flex_row().items_center().gap(px(8.0)).py(px(1.0)).child(name_cell).child(value_cell).child(badge));
     }
     fields.into_any_element()
 }
@@ -386,17 +468,5 @@ fn build_copy_text(group: &metaclean_core::metadata_diff::MetadataDiffGroup) -> 
 fn action_link(theme: &Theme, icon: &'static str, label: &str, on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static) -> AnyElement
 {
     let hover_bg = theme.surface_hover.to_hsla();
-    div().id(SharedString::from(format!("link-{}-{}", label, icon.len()))).flex().flex_row().items_center().gap(px(5.0)).px(px(6.0)).py(px(3.0)).rounded(px(5.0)).cursor_pointer().text_size(px(SMALL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg)).child(gpui::svg().data(icon.as_bytes()).size(px(12.0))).child(label.to_string()).on_click(on_click).into_any_element()
-}
-
-#[allow(dead_code)]
-fn unused_hsla_helper(color: Hsla) -> Hsla
-{
-    color
-}
-
-#[allow(dead_code)]
-fn unused_list_alignment() -> ListAlignment
-{
-    ListAlignment::Top
+    div().id(SharedString::from(format!("link-{}-{}", label, icon.len()))).flex().flex_row().items_center().gap(px(5.0)).px(px(7.0)).py(px(4.0)).rounded(px(6.0)).cursor_pointer().text_size(px(SMALL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg)).child(gpui::svg().data(icon.as_bytes()).size(px(12.0))).child(label.to_string()).on_click(on_click).into_any_element()
 }
