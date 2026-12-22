@@ -68,6 +68,28 @@ impl Rgb
     {
         (0.2126 * self.r as f32 + 0.7152 * self.g as f32 + 0.0722 * self.b as f32) / 255.0
     }
+
+    pub fn as_u32(self) -> u32
+    {
+        ((self.r as u32) << 16) | ((self.g as u32) << 8) | self.b as u32
+    }
+
+    pub fn to_hex(self) -> String
+    {
+        format!("#{:02X}{:02X}{:02X}", self.r, self.g, self.b)
+    }
+
+    pub fn to_hsla(self) -> gpui::Hsla
+    {
+        gpui::Rgba { r: self.r as f32 / 255.0, g: self.g as f32 / 255.0, b: self.b as f32 / 255.0, a: 1.0 }.into()
+    }
+
+    pub fn with_alpha(self, alpha: f32) -> gpui::Hsla
+    {
+        let mut color: gpui::Hsla = gpui::Rgba { r: self.r as f32 / 255.0, g: self.g as f32 / 255.0, b: self.b as f32 / 255.0, a: 1.0 }.into();
+        color.a = alpha;
+        color
+    }
 }
 
 pub const ACCENT_LIGHT_FALLBACK: u32 = 0x0F766E;
