@@ -26,6 +26,9 @@ crates/
                 gif.rs         GIF block walker (comments, XMP, ICC)
                 isobmff.rs     ISO BMFF boxes + HEIF/AVIF item tables
                 pdf.rs         PDF info/catalog metadata rewrite
+                bmp.rs         BMP header, palette, and trailing data handling
+                svg.rs         SVG XML comment, metadata, title, and desc stripping
+                tiff.rs        TIFF IFD rebuild with orientation, profile, and resolution handling
                 xmp.rs         lightweight XMP leaf extraction
         assets/
             locales/           translation JSON files, embedded at compile time
@@ -43,7 +46,8 @@ crates/
                 empty_state.rs drop zone and choose buttons
                 file_table.rs  file rows, sort, expansion, metadata diff
                 status_bar.rs  progress summary and settings button
-                settings_drawer.rs appearance, language, and preset toggles
+                settings_drawer.rs appearance, language, accent color, performance, and preset toggles
+                hex_input.rs   inline hex field with editing actions and validation
                 toast.rs       transient notifications
 ```
 
@@ -73,7 +77,7 @@ drag and drop / file dialog
 
 ### Native engine first
 
-The app performs cleaning with pure Rust code paths: byte-level container walkers for JPEG, PNG, WebP, and GIF; ISO BMFF box and HEIF item table rewriting for HEIC/HEIF/AVIF/MP4/MOV/M4A/M4V/3GP; and a document rewrite for PDF. This keeps startup fast, avoids spawning external processes, and allows the entire application to ship as one binary. Formats without a native cleaner (TIFF, RAW, BMP, SVG, AVI, WMV, and so on) are refused with `FailureKind::Refused` and the original file is left untouched.
+The app performs cleaning with pure Rust code paths: byte-level container walkers for JPEG, PNG, WebP, GIF, BMP, and SVG; ISO BMFF box and HEIF item table rewriting for HEIC/HEIF/AVIF/MP4/MOV/M4A/M4V/3GP; endian-aware IFD rebuilding for TIFF; and a document rewrite for PDF. This keeps startup fast, avoids spawning external processes, and allows the entire application to ship as one binary. Formats without a native cleaner (RAW, AVI, WMV, and so on) are refused with `FailureKind::Refused` and the original file is left untouched.
 
 ### Copy mode is the default
 
@@ -81,7 +85,7 @@ Cleaning writes to a separate output path, reopens the output to verify it parse
 
 ### Concurrency
 
-`pipeline.rs` runs a fixed number of worker threads over an index-shared work queue. Each worker takes the next unclaimed index, processes the file, emits an event, and continues. Results are reassembled in input order. The default worker count equals the number of available CPU cores. Because each worker owns its file completely, there is no lock contention on the hot path; the only shared lock is the final result vector, touched once per file.
+`pipeline.rs` runs a fixed number of worker threads over an index-shared work queue. Each worker takes the next unclaimed index, processes the file, emits an event, and continues. Results are reassembled in input order. The default worker count equals the number of available CPU cores, and the settings drawer exposes both presets and a custom count. Because each worker owns its file completely, there is no lock contention on the hot path; the only shared lock is the final result vector, touched once per file. Multiple dropped batches each run their own pipeline in parallel and are drained together on every tick.
 
 ### UI
 

@@ -137,5 +137,7 @@
 	"intake.chooseFilesShortcut": "Open files",
 	"outcome.unsupportedFormat": "Este formato ainda não tem limpador nativo; o original não foi alterado",
 	"settings.performance.custom": "Custom: {n} threads",
-	"statusBar.allDone": "All done"
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} em processamento",
+	"settings.accent.apply": "Aplicar"
 }

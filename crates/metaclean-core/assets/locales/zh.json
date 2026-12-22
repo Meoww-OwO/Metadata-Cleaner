@@ -137,5 +137,7 @@
 	"intake.chooseFilesShortcut": "Open files",
 	"outcome.unsupportedFormat": "此格式尚无原生清理器；原文件未更改",
 	"settings.performance.custom": "Custom: {n} threads",
-	"statusBar.allDone": "All done"
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "???? {count} ?",
+	"settings.accent.apply": "??"
 }

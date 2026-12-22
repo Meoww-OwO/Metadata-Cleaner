@@ -1,4 +1,4 @@
-use crate::assets::{FONT_FAMILY, ICON_CLOCK, ICON_FILE_CHECK, ICON_GEAR, ICON_SHIELD};
+use crate::assets::{icon, FONT_FAMILY, ICON_CLOCK, ICON_FILE_CHECK, ICON_GEAR, ICON_SHIELD};
 use crate::theme::Theme;
 use gpui::{div, px, Animation, AnimationExt, AnyElement, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled};
 use std::time::Duration;
@@ -13,6 +13,7 @@ pub struct StatusBarProps
 {
     pub theme: Theme,
     pub summary: Option<SharedString>,
+    pub hint: SharedString,
     pub clear_label: SharedString,
     pub settings_open: bool,
     pub running: bool,
@@ -28,7 +29,7 @@ pub fn render_status_bar(props: StatusBarProps) -> AnyElement
         let hover = theme.text.to_hsla();
         let surface = theme.surface.to_hsla();
         move |style| style.text_color(hover).bg(surface)
-    }).child(gpui::svg().data(ICON_GEAR.as_bytes()).size(px(17.0))).on_click(props.on_toggle_settings);
+    }).child(icon(ICON_GEAR, 17.0, gear_color.to_hsla())).on_click(props.on_toggle_settings);
     let mut bar = div().h(px(BAR_HEIGHT)).flex_none().flex().flex_row().items_center().gap(px(10.0)).px(px(12.0)).bg(theme.background.to_hsla()).font_family(FONT_FAMILY).child(gear);
     if props.running
     {
@@ -37,7 +38,7 @@ pub fn render_status_bar(props: StatusBarProps) -> AnyElement
     }
     if let Some(summary) = props.summary
     {
-        bar = bar.child(div().flex().items_center().gap(px(6.0)).child(gpui::svg().data(ICON_FILE_CHECK.as_bytes()).size(px(13.0)).text_color(theme.text_faint.to_hsla())).child(div().flex_1().text_size(px(12.0)).text_color(theme.text_secondary.to_hsla()).child(summary)));
+        bar = bar.child(div().flex().items_center().gap(px(6.0)).child(icon(ICON_FILE_CHECK, 13.0, theme.text_faint.to_hsla())).child(div().flex_1().text_size(px(12.0)).text_color(theme.text_secondary.to_hsla()).child(summary)));
         let clear_hover: Hsla = theme.text.to_hsla();
         let surface_hover = theme.surface.to_hsla();
         bar = bar.child(div().id("clear-button").px(px(8.0)).py(px(4.0)).rounded(px(6.0)).cursor_pointer().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(surface_hover).text_color(clear_hover)).child(props.clear_label).on_click(props.on_clear));
@@ -45,7 +46,7 @@ pub fn render_status_bar(props: StatusBarProps) -> AnyElement
     else
     {
         let hint_color = theme.text_faint.to_hsla();
-        bar = bar.child(div().flex_1().flex().flex_row().items_center().gap(px(6.0)).child(gpui::svg().data(ICON_SHIELD.as_bytes()).size(px(13.0)).text_color(hint_color)).child(div().text_size(px(12.0)).text_color(hint_color).child(version_hint())));
+        bar = bar.child(div().flex_1().flex().flex_row().items_center().gap(px(6.0)).child(icon(ICON_SHIELD, 13.0, hint_color)).child(div().text_size(px(12.0)).text_color(hint_color).child(props.hint)));
     }
     let _ = theme.border;
     let _ = ICON_CLOCK;
@@ -59,9 +60,4 @@ pub fn render_status_bar(props: StatusBarProps) -> AnyElement
         container = container.child(line);
     }
     container.into_any_element()
-}
-
-fn version_hint() -> SharedString
-{
-    SharedString::from("Metaclean")
 }

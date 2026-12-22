@@ -94,6 +94,19 @@ impl Rgb
 
 pub const ACCENT_LIGHT_FALLBACK: u32 = 0x007AFF;
 pub const ACCENT_DARK_FALLBACK: u32 = 0x007AFF;
+pub const LIGHT_LABEL_LUMINANCE_THRESHOLD: f32 = 0.62;
+
+pub fn contrast_label(accent: Rgb, dark_fallback: Rgb) -> Rgb
+{
+    if accent.luminance() > LIGHT_LABEL_LUMINANCE_THRESHOLD
+    {
+        dark_fallback
+    }
+    else
+    {
+        Rgb::new(0xFF, 0xFF, 0xFF)
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Theme
@@ -143,7 +156,7 @@ impl Theme
             action: accent,
             action_hover: accent.mix(text, 0.12),
             action_pressed: accent.mix(text, 0.22),
-            action_label: Rgb::from_hex(0xFFFFFF),
+            action_label: contrast_label(accent, text),
             cleaned: accent,
             error: Rgb::from_hex(0xD93A30),
             warning: Rgb::from_hex(0xB47800),
@@ -174,7 +187,7 @@ impl Theme
             action: accent,
             action_hover: accent.mix(text, 0.18),
             action_pressed: accent.mix(text, 0.30),
-            action_label: background,
+            action_label: contrast_label(accent, background),
             cleaned: accent,
             error: Rgb::from_hex(0xFF5B50),
             warning: Rgb::from_hex(0xF0B246),

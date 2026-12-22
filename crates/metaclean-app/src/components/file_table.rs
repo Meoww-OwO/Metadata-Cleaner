@@ -1,4 +1,4 @@
-﻿use crate::assets::{FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL, ICON_SPINNER};
+﻿use crate::assets::{icon as icon_el_fn, FONT_FAMILY, ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_CHECK, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_COPY, ICON_DOT, ICON_ERROR, ICON_REVEAL, ICON_SPINNER};
 use crate::rows::{format_file_size, sanitize_display_name, FileRow, SortKey, SortState};
 use crate::theme::Theme;
 use gpui::{div, px, Animation, AnimationExt, AnyElement, FontWeight, InteractiveElement, IntoElement, ListState, ParentElement, SharedString, StatefulInteractiveElement, Styled};
@@ -89,6 +89,7 @@ pub struct TableProgress
     pub drop_active: bool,
     pub drop_label: SharedString,
     pub all_done_label: SharedString,
+    pub processing_label: SharedString,
 }
 
 pub struct TableProps
@@ -169,7 +170,8 @@ fn render_progress_panel(theme: &Theme, progress: &TableProgress) -> AnyElement
     stats = stats.child(div().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(status_color).child(status_text));
     if progress.processing > 0
     {
-        stats = stats.child(div().text_size(px(11.0)).text_color(theme.text_faint.to_hsla()).child(format!("{} processing", progress.processing)));
+        let processing_text = progress.processing_label.replace("{count}", &progress.processing.to_string());
+        stats = stats.child(div().text_size(px(11.0)).text_color(theme.text_faint.to_hsla()).child(processing_text));
     }
     let mut panel = div().flex_none().flex().flex_col().gap(px(PROGRESS_PANEL_GAP)).px(px(PROGRESS_PANEL_PADDING_X)).py(px(PROGRESS_PANEL_PADDING_Y)).bg(if progress.drop_active { theme.surface.to_hsla() } else { theme.background.to_hsla() });
     if progress.drop_active
@@ -468,5 +470,5 @@ fn build_copy_text(group: &metaclean_core::metadata_diff::MetadataDiffGroup) -> 
 fn action_link(theme: &Theme, icon: &'static str, label: &str, on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static) -> AnyElement
 {
     let hover_bg = theme.surface_hover.to_hsla();
-    div().id(SharedString::from(format!("link-{}-{}", label, icon.len()))).flex().flex_row().items_center().gap(px(5.0)).px(px(7.0)).py(px(4.0)).rounded(px(6.0)).cursor_pointer().text_size(px(SMALL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg)).child(gpui::svg().data(icon.as_bytes()).size(px(12.0))).child(label.to_string()).on_click(on_click).into_any_element()
+    div().id(SharedString::from(format!("link-{}-{}", label, icon.len()))).flex().flex_row().items_center().gap(px(5.0)).px(px(7.0)).py(px(4.0)).rounded(px(6.0)).cursor_pointer().text_size(px(SMALL_FONT_SIZE)).font_weight(FontWeight::SEMIBOLD).text_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg)).child(icon_el_fn(icon, 12.0, theme.action.to_hsla())).child(label.to_string()).on_click(on_click).into_any_element()
 }

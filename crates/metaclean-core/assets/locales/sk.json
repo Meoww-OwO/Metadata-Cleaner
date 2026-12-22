@@ -137,5 +137,7 @@
 	"intake.chooseFilesShortcut": "Open files",
 	"outcome.unsupportedFormat": "Tento formát zatiaľ nemá natívny čistič; originál zostal nezmenený",
 	"settings.performance.custom": "Custom: {n} threads",
-	"statusBar.allDone": "All done"
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} sa sprac?va",
+	"settings.accent.apply": "Pou?i?"
 }

@@ -137,5 +137,7 @@
 	"intake.chooseFilesShortcut": "Open files",
 	"outcome.unsupportedFormat": "ഈ ഫോർമാറ്റിന് ഇതുവരെ സ്വന്തം ക്ലീനർ ഇല്ല; ഒറിജിനൽ മാറ്റമില്ലാതെ തുടർന്നു",
 	"settings.performance.custom": "Custom: {n} threads",
-	"statusBar.allDone": "All done"
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "{count} ????????? ??????????",
+	"settings.accent.apply": "????????????"
 }

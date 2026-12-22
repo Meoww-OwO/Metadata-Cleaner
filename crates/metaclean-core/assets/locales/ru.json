@@ -137,5 +137,7 @@
 	"intake.chooseFilesShortcut": "Open files",
 	"outcome.unsupportedFormat": "Для этого формата пока нет встроенной очистки; исходный файл не изменён",
 	"settings.performance.custom": "Custom: {n} threads",
-	"statusBar.allDone": "All done"
+	"statusBar.allDone": "All done",
+	"statusBar.processing": "?????????????? {count}",
+	"settings.accent.apply": "?????????"
 }

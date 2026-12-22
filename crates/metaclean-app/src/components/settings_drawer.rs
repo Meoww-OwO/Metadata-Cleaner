@@ -1,4 +1,4 @@
-use crate::assets::{FONT_FAMILY, ICON_CLOSE, ICON_GLOBE, ICON_MINUS, ICON_MONITOR, ICON_MOON, ICON_PALETTE, ICON_PLUS, ICON_SUN};
+use crate::assets::{icon, FONT_FAMILY, ICON_CLOSE, ICON_GLOBE, ICON_MINUS, ICON_MONITOR, ICON_MOON, ICON_PALETTE, ICON_PLUS, ICON_SUN};
 use crate::theme::{Rgb, Theme};
 use gpui::{div, px, Animation, AnimationExt, AnyElement, FontWeight, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled};
 use metaclean_core::settings::{Settings, ThemeMode};
@@ -21,6 +21,7 @@ pub enum SettingsAction
     ToggleRemoveXattrs,
     SetConcurrency(Option<usize>),
     StepConcurrency(i32),
+    ApplyHex,
 }
 
 pub type ActionCallback = Rc<dyn Fn(SettingsAction, &mut gpui::Window, &mut gpui::App)>;
@@ -43,6 +44,8 @@ pub struct SettingsDrawerProps
     pub is_mac: bool,
     pub language_menu_open: bool,
     pub languages: Vec<(String, String)>,
+    pub hex_input: Option<gpui::Entity<crate::components::hex_input::HexField>>,
+    pub hex_invalid: bool,
     pub on_action: ActionCallback,
 }
 
@@ -56,6 +59,7 @@ pub struct SettingsLabels
     pub theme_dark: String,
     pub accent: String,
     pub custom_color: String,
+    pub apply: String,
     pub language: String,
     pub language_system: String,
     pub performance: String,
@@ -78,7 +82,7 @@ pub fn render_settings_drawer(props: SettingsDrawerProps) -> AnyElement
         let cb = on_action.clone();
         move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(SettingsAction::Close, window, cx)
     };
-    let header_icon = gpui::svg().data(ICON_CLOSE.as_bytes()).size(px(16.0));
+    let header_icon = icon(ICON_CLOSE, 16.0, theme.text_secondary.to_hsla());
     let close_button = div().id("settings-close").flex().items_center().justify_center().size(px(28.0)).rounded(px(6.0)).cursor_pointer().text_color(theme.text_secondary.to_hsla()).hover({
         let hover = theme.text.to_hsla();
         let surface = theme.surface.to_hsla();
@@ -123,14 +127,14 @@ fn render_segmented(theme: &Theme, props: &SettingsDrawerProps, on_action: &Acti
 {
     let mut segment = div().flex().flex_row().gap(px(4.0)).p(px(4.0)).rounded(px(9.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla());
     let options = [(ThemeMode::Light, props.labels.theme_light.clone(), ICON_SUN), (ThemeMode::System, props.labels.theme_auto.clone(), ICON_MONITOR), (ThemeMode::Dark, props.labels.theme_dark.clone(), ICON_MOON)];
-    for (mode, label, icon) in options
+    for (mode, label, icon_path) in options
     {
         let active = props.settings.theme_mode == mode;
         let bg = if active { theme.action.to_hsla() } else { theme.background.with_alpha(0.0) };
         let fg = if active { theme.action_label.to_hsla() } else { theme.text_secondary.to_hsla() };
         let hover_bg = if active { theme.action.to_hsla() } else { theme.surface_hover.to_hsla() };
         let cb = clone_action(on_action, SettingsAction::SetThemeMode(mode));
-        let button = div().id(SharedString::from(format!("theme-{:?}", mode))).flex_1().flex().flex_row().items_center().justify_center().gap(px(6.0)).h(px(30.0)).rounded(px(6.0)).cursor_pointer().bg(bg).text_color(fg).text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).child(gpui::svg().data(icon.as_bytes()).size(px(14.0))).child(label).hover(move |style| style.bg(hover_bg)).on_click(cb);
+        let button = div().id(SharedString::from(format!("theme-{:?}", mode))).flex_1().flex().flex_row().items_center().justify_center().gap(px(6.0)).h(px(30.0)).rounded(px(6.0)).cursor_pointer().bg(bg).text_color(fg).text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).child(icon(icon_path, 14.0, fg)).child(label).hover(move |style| style.bg(hover_bg)).on_click(cb);
         segment = segment.child(button);
     }
     div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.appearance)).child(segment).into_any_element()
@@ -154,9 +158,28 @@ fn render_accent(theme: &Theme, props: &SettingsDrawerProps, on_action: &ActionC
         let chip = div().id(SharedString::from(format!("accent-{}", swatch_owned))).size(px(SWATCH_SIZE)).rounded(px(SWATCH_SIZE / 2.0)).bg(color).cursor_pointer().border_1().border_color(theme.border.to_hsla()).on_click(cb);
         row = row.child(ring.child(chip));
     }
-    let hex_label = div().flex().flex_row().items_center().gap(px(6.0)).mt(px(2.0)).child(gpui::svg().data(ICON_PALETTE.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).child(div().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(props.labels.custom_color.clone())).child(div().text_size(px(12.0)).font_family(FONT_FAMILY).text_color(theme.text.to_hsla()).child(props.settings.accent_color.to_uppercase()));
-    let _ = (HEX_APPLY_WIDTH, HEX_INPUT_WIDTH);
-    div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.accent)).child(row).child(hex_label).into_any_element()
+    let hex_row = div().flex().flex_row().items_center().gap(px(6.0)).mt(px(2.0))
+        .child(icon(ICON_PALETTE, 14.0, theme.text_secondary.to_hsla()))
+        .child(div().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(theme.text_secondary.to_hsla()).child(props.labels.custom_color.clone()))
+        .child(if let Some(hex_input) = props.hex_input.clone()
+        {
+            let apply_cb = clone_action(on_action, SettingsAction::ApplyHex);
+            let apply_label = props.labels.apply.clone();
+            let apply_bg = theme.action.to_hsla();
+            let apply_fg = theme.action_label.to_hsla();
+            let apply_hover = theme.action_hover.to_hsla();
+            div().flex().flex_row().items_center().gap(px(6.0)).flex_1().min_w(px(0.0))
+                .child(div().flex_1().min_w(px(HEX_INPUT_WIDTH)).child(hex_input))
+                .child(div().id("hex-apply").flex().items_center().justify_center().h(px(30.0)).w(px(HEX_APPLY_WIDTH)).rounded(px(8.0)).cursor_pointer().bg(apply_bg).text_color(apply_fg).text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).child(apply_label).hover(move |style| style.bg(apply_hover)).on_click(apply_cb))
+                .into_any_element()
+        }
+        else
+        {
+            let _ = (HEX_APPLY_WIDTH, HEX_INPUT_WIDTH);
+            div().text_size(px(12.0)).font_family(FONT_FAMILY).text_color(theme.text.to_hsla()).child(props.settings.accent_color.to_uppercase()).into_any_element()
+        });
+    let _ = props.hex_invalid;
+    div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.accent)).child(row).child(hex_row).into_any_element()
 }
 
 fn render_language(theme: &Theme, props: &SettingsDrawerProps, on_action: &ActionCallback) -> AnyElement
@@ -164,8 +187,8 @@ fn render_language(theme: &Theme, props: &SettingsDrawerProps, on_action: &Actio
     let current = props.settings.language.clone();
     let current_name = props.languages.iter().find(|(code, _)| *code == current).map(|(_, name)| name.clone()).unwrap_or_else(|| props.labels.language_system.clone());
     let toggle_cb = clone_action(on_action, SettingsAction::ToggleLanguageMenu);
-    let chevron = gpui::svg().data(crate::assets::ICON_CHEVRON_DOWN.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla());
-    let select_box = div().id("language-select").flex().flex_row().items_center().justify_between().h(px(34.0)).px(px(10.0)).rounded(px(8.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla()).cursor_pointer().child(div().flex().flex_row().items_center().gap(px(6.0)).child(gpui::svg().data(ICON_GLOBE.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).child(div().text_size(px(13.0)).text_color(theme.text.to_hsla()).child(current_name))).child(chevron).on_click(toggle_cb);
+    let chevron = icon(crate::assets::ICON_CHEVRON_DOWN, 14.0, theme.text_secondary.to_hsla());
+    let select_box = div().id("language-select").flex().flex_row().items_center().justify_between().h(px(34.0)).px(px(10.0)).rounded(px(8.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla()).cursor_pointer().child(div().flex().flex_row().items_center().gap(px(6.0)).child(icon(ICON_GLOBE, 14.0, theme.text_secondary.to_hsla())).child(div().text_size(px(13.0)).text_color(theme.text.to_hsla()).child(current_name))).child(chevron).on_click(toggle_cb);
     let mut column = div().flex().flex_col().gap(px(8.0)).px(px(20.0)).child(section_label(theme, &props.labels.language)).child(select_box);
     if props.language_menu_open
     {
@@ -219,9 +242,9 @@ fn render_concurrency(theme: &Theme, props: &SettingsDrawerProps, on_action: &Ac
     let minus_cb = clone_action(on_action, SettingsAction::StepConcurrency(-1));
     let plus_cb = clone_action(on_action, SettingsAction::StepConcurrency(1));
     let minus_hover = theme.surface_hover.to_hsla();
-    let minus = div().id("threads-minus").flex().items_center().justify_center().size(px(STEP_BUTTON_SIZE)).rounded(px(6.0)).cursor_pointer().text_color(theme.text_secondary.to_hsla()).hover(move |style| style.bg(minus_hover)).child(gpui::svg().data(ICON_MINUS.as_bytes()).size(px(14.0))).on_click(minus_cb);
+    let minus = div().id("threads-minus").flex().items_center().justify_center().size(px(STEP_BUTTON_SIZE)).rounded(px(6.0)).cursor_pointer().text_color(theme.text_secondary.to_hsla()).hover(move |style| style.bg(minus_hover)).child(icon(ICON_MINUS, 14.0, theme.text_secondary.to_hsla())).on_click(minus_cb);
     let plus_hover = theme.surface_hover.to_hsla();
-    let plus = div().id("threads-plus").flex().items_center().justify_center().size(px(STEP_BUTTON_SIZE)).rounded(px(6.0)).cursor_pointer().text_color(theme.text_secondary.to_hsla()).hover(move |style| style.bg(plus_hover)).child(gpui::svg().data(ICON_PLUS.as_bytes()).size(px(14.0))).on_click(plus_cb);
+    let plus = div().id("threads-plus").flex().items_center().justify_center().size(px(STEP_BUTTON_SIZE)).rounded(px(6.0)).cursor_pointer().text_color(theme.text_secondary.to_hsla()).hover(move |style| style.bg(plus_hover)).child(icon(ICON_PLUS, 14.0, theme.text_secondary.to_hsla())).on_click(plus_cb);
     let count_label = props.labels.concurrency_custom.replace("{n}", &current.to_string());
     let stepper = div().mt(px(2.0)).flex().flex_row().items_center().justify_between().gap(px(6.0)).p(px(4.0)).rounded(px(9.0)).bg(theme.surface.to_hsla()).border_1().border_color(theme.border.to_hsla()).child(minus).child(div().flex_1().text_center().text_size(px(12.0)).font_weight(FontWeight::SEMIBOLD).text_color(custom_fg_override(theme, custom_active)).child(count_label)).child(plus);
     let _ = (custom_bg, custom_fg);

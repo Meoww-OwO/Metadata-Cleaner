@@ -57,6 +57,12 @@ pub const ICON_FILE_CHECK: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" vie
 
 pub const ICON_SHIELD: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6z\"/></svg>";
 
+pub fn icon(data: &'static str, size: f32, color: gpui::Hsla) -> gpui::Svg
+{
+    use gpui::Styled;
+    gpui::svg().data(data.as_bytes()).size(gpui::px(size)).flex_none().text_color(color)
+}
+
 pub fn embedded_fonts() -> Vec<std::borrow::Cow<'static, [u8]>>
 {
     vec![
