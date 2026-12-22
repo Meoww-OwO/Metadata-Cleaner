@@ -703,7 +703,7 @@ impl Render for MetaCleanApp
 
         if self.show_settings
         {
-            let action_cb: Rc<dyn Fn(SettingsAction, &mut Window, &mut App)> = {
+            let action_cb: DrawerActionCallback = {
                 let entity = cx.entity().downgrade();
                 Rc::new(move |action, _window, cx| {
                     let _ = entity.update(cx, |this, cx| this.apply_action(action.clone(), cx));
@@ -732,6 +732,8 @@ impl Render for MetaCleanApp
         root
     }
 }
+
+pub type DrawerActionCallback = Rc<dyn Fn(SettingsAction, &mut Window, &mut App)>;
 
 pub fn system_is_dark(window: &Window) -> bool
 {

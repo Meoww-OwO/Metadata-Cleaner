@@ -84,11 +84,9 @@ pub fn system_language() -> String
         }
     }
     if cfg!(target_os = "windows")
+        && let Ok(lang) = std::env::var("LANG")
     {
-        if let Ok(lang) = std::env::var("LANG")
-        {
-            return resolve_code(&lang);
-        }
+        return resolve_code(&lang);
     }
     "en".to_string()
 }

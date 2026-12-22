@@ -204,6 +204,6 @@ fn render_toggle(theme: &Theme, index: usize, checked: bool, labels: &(String, S
     let knob_color = if checked { theme.action_label.to_hsla() } else { theme.text_secondary.to_hsla() };
     let knob = div().absolute().top(px(3.0)).left(px(if checked { 19.0 } else { 3.0 })).size(px(14.0)).rounded(px(7.0)).bg(knob_color);
     let track = div().relative().w(px(36.0)).h(px(20.0)).flex_none().rounded(px(10.0)).bg(track_color).child(knob);
-    let text = div().flex().flex_col().flex_1().child(div().text_size(px(13.0)).font_weight(FontWeight::MEDIUM).text_color(theme.text.to_hsla()).child(labels.0.clone())).child(div().text_size(px(11.0)).text_color(theme.text_secondary.to_hsla()).child(labels.1.clone()));
+    let text = div().flex().flex_col().flex_1().min_w(px(0.0)).child(div().text_size(px(13.0)).font_weight(FontWeight::MEDIUM).text_color(theme.text.to_hsla()).child(labels.0.clone())).child(div().text_size(px(11.0)).text_color(theme.text_secondary.to_hsla()).child(labels.1.clone()));
     div().id(SharedString::from(format!("toggle-{}", index))).flex().flex_row().items_center().gap(px(12.0)).py(px(8.0)).cursor_pointer().child(text).child(track).on_click(on_click).into_any_element()
 }

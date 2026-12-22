@@ -14,6 +14,14 @@ pub const GROUP_ICC_PROFILE: &str = "ICC_Profile";
 pub const GROUP_MAKER_NOTES: &str = "MakerNotes";
 pub const GROUP_OTHER: &str = "Other";
 
+pub const EXIF_AUTHOR_FIELDS: &[&str] = &["Artist", "Copyright", "UserComment", "ImageDescription", "XPAuthor", "XPComment", "XPKeywords", "XPTitle", "XPSubject", "OwnerName", "CameraOwnerName", "BodySerialNumber", "LensSerialNumber", "SerialNumber"];
+
+pub const EXIF_CAMERA_FIELDS: &[&str] = &["Make", "Model", "LensModel", "LensMake", "FNumber", "ExposureTime", "ISOSpeedRatings", "FocalLength", "FocalLengthIn35mmFilm", "ExposureProgram", "MeteringMode", "Flash", "WhiteBalance", "ExposureBiasValue", "MaxApertureValue", "SceneCaptureType", "Software"];
+
+pub const EXIF_IMAGE_FIELDS: &[&str] = &["Orientation", "XResolution", "YResolution", "ResolutionUnit", "YCbCrPositioning", "ImageWidth", "ImageHeight", "ColorSpace", "BitsPerSample", "Compression", "PhotometricInterpretation", "SamplesPerPixel", "ExifImageWidth", "ExifImageHeight", "ExifVersion", "ComponentsConfiguration", "ExposureMode"];
+
+pub const IMAGE_AUTHOR_FIELDS: &[&str] = &["Author", "Copyright", "Title", "Description", "Comment", "Software"];
+
 pub const FRIENDLY_GROUP_KEYS: &[(&str, &str)] = &[
     (GROUP_CAMERA, "metaGroupCamera"),
     (GROUP_GPS, "metaGroupLocation"),
@@ -64,6 +72,75 @@ pub fn is_excluded_diff_field(field: &str) -> bool
     EXCLUDED_DIFF_FIELDS.contains(&field)
 }
 
+pub fn classify_group(raw_group: &str, field: &str) -> &'static str
+{
+    match raw_group
+    {
+        "GPS" => return GROUP_GPS,
+        "XMP" | "PDF" | "WEBP" => return GROUP_XMP,
+        "IPTC" => return GROUP_IPTC,
+        "ICC_Profile" | "ICC" => return GROUP_ICC_PROFILE,
+        "MakerNotes" => return GROUP_MAKER_NOTES,
+        "QuickTime" => return GROUP_VIDEO,
+        "EXIF" => {
+            if field.starts_with("GPS") || field.starts_with("GPSInfo")
+            {
+                return GROUP_GPS;
+            }
+            if field.contains("Date") || field.contains("Time") || field.contains("Offset")
+            {
+                return GROUP_TIME;
+            }
+            if EXIF_AUTHOR_FIELDS.contains(&field)
+            {
+                return GROUP_AUTHOR;
+            }
+            if EXIF_CAMERA_FIELDS.contains(&field)
+            {
+                return GROUP_CAMERA;
+            }
+            if EXIF_IMAGE_FIELDS.contains(&field)
+            {
+                return GROUP_IMAGE;
+            }
+            return GROUP_OTHER;
+        }
+        "JFIF" | "PNG" | "Comment" | "Adobe" | "Photoshop" | "MPF" | "APP1" | "APP2" | "APP13" | "APP14" => {
+            if IMAGE_AUTHOR_FIELDS.contains(&field)
+            {
+                return GROUP_AUTHOR;
+            }
+            if field.contains("Date") || field.contains("Time")
+            {
+                return GROUP_TIME;
+            }
+            if field.contains("Resolution")
+                || field == "pHYs"
+                || field == "Dimensions"
+                || field == "BitDepth"
+                || field == "ColorType"
+                || field == "Gamma"
+                || field == "SRGBIntent"
+                || field == "Version"
+                || field == "Identifier"
+                || field == "ColorTransform"
+                || field == "Flags"
+                || field == "Canvas"
+                || field == "Format"
+            {
+                return GROUP_IMAGE;
+            }
+            return GROUP_OTHER;
+        }
+        _ => {}
+    }
+    if field == "Title" || field == "Author" || field == "Subject" || field == "Keywords" || field == "Creator" || field == "Producer"
+    {
+        return GROUP_XMP;
+    }
+    GROUP_OTHER
+}
+
 pub fn compute_metadata_diff(before: &BTreeMap<String, String>, after: &BTreeMap<String, String>) -> Vec<MetadataDiffGroup>
 {
     let mut groups: BTreeMap<String, Vec<MetadataDiffField>> = BTreeMap::new();
@@ -75,7 +152,8 @@ pub fn compute_metadata_diff(before: &BTreeMap<String, String>, after: &BTreeMap
             continue;
         }
         let removed = !after.contains_key(key);
-        groups.entry(group).or_default().push(MetadataDiffField { name: field, value: value.clone(), removed });
+        let classified = classify_group(&group, &field).to_string();
+        groups.entry(classified).or_default().push(MetadataDiffField { name: field, value: value.clone(), removed });
     }
     for (key, value) in after
     {
@@ -88,7 +166,8 @@ pub fn compute_metadata_diff(before: &BTreeMap<String, String>, after: &BTreeMap
         {
             continue;
         }
-        groups.entry(group).or_default().push(MetadataDiffField { name: field, value: value.clone(), removed: false });
+        let classified = classify_group(&group, &field).to_string();
+        groups.entry(classified).or_default().push(MetadataDiffField { name: field, value: value.clone(), removed: false });
     }
     let mut result: Vec<MetadataDiffGroup> = groups.into_iter().map(|(raw_group_name, fields)| {
         let removed_count = fields.iter().filter(|f| f.removed).count();
@@ -119,6 +198,7 @@ mod tests
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].removed_count, 1);
         assert_eq!(groups[0].total_count, 2);
+        assert_eq!(groups[0].raw_group_name, GROUP_CAMERA);
     }
 
     #[test]
@@ -128,7 +208,20 @@ mod tests
         let after = map(&[]);
         let groups = compute_metadata_diff(&before, &after);
         assert_eq!(groups.len(), 1);
-        assert_eq!(groups[0].raw_group_name, "EXIF");
+        assert_eq!(groups[0].raw_group_name, GROUP_CAMERA);
+    }
+
+    #[test]
+    fn field_classification_groups_common_exif_tags()
+    {
+        assert_eq!(classify_group("EXIF", "GPSLatitude"), GROUP_GPS);
+        assert_eq!(classify_group("EXIF", "DateTimeOriginal"), GROUP_TIME);
+        assert_eq!(classify_group("EXIF", "Artist"), GROUP_AUTHOR);
+        assert_eq!(classify_group("EXIF", "Orientation"), GROUP_IMAGE);
+        assert_eq!(classify_group("XMP", "creator"), GROUP_XMP);
+        assert_eq!(classify_group("ICC_Profile", "Profile"), GROUP_ICC_PROFILE);
+        assert_eq!(classify_group("PDF", "Title"), GROUP_XMP);
+        assert_eq!(classify_group("Unknown", "Thing"), GROUP_OTHER);
     }
 
     #[test]

@@ -1,6 +1,8 @@
-use crate::assets::{BRAND_MARK_SVG, FONT_FAMILY, ICON_FILES, ICON_FOLDER};
+﻿use crate::assets::{BRAND_MARK_SVG, FONT_FAMILY, ICON_FILES, ICON_FOLDER};
 use crate::theme::Theme;
 use gpui::{div, px, AnyElement, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled};
+
+pub type ClickHandler = Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>;
 
 pub struct EmptyStateProps
 {
@@ -11,8 +13,8 @@ pub struct EmptyStateProps
     pub choose_files_label: SharedString,
     pub choose_folder_label: SharedString,
     pub output_mode: Option<SharedString>,
-    pub on_choose_files: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>,
-    pub on_choose_folder: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>,
+    pub on_choose_files: ClickHandler,
+    pub on_choose_folder: ClickHandler,
 }
 
 pub fn render_empty_state(props: EmptyStateProps) -> AnyElement
@@ -37,19 +39,19 @@ pub fn render_empty_state(props: EmptyStateProps) -> AnyElement
     container.child(column).into_any_element()
 }
 
-fn base_button(label: SharedString, icon: &'static str, on_click: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>) -> gpui::Stateful<gpui::Div>
+fn base_button(label: SharedString, icon: &'static str, on_click: ClickHandler) -> gpui::Stateful<gpui::Div>
 {
     let icon_el = gpui::svg().data(icon.as_bytes()).size(px(16.0)).flex_none();
     div().id(SharedString::from(format!("button-{}-{}", label, icon.len()))).flex().flex_row().items_center().justify_center().gap(px(8.0)).h(px(40.0)).px(px(16.0)).rounded(px(8.0)).cursor_pointer().font_family(FONT_FAMILY).text_size(px(14.0)).font_weight(FontWeight::SEMIBOLD).child(icon_el).child(label.clone()).on_click(on_click)
 }
 
-fn button_primary(theme: &Theme, label: SharedString, icon: &'static str, on_click: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>) -> gpui::Stateful<gpui::Div>
+fn button_primary(theme: &Theme, label: SharedString, icon: &'static str, on_click: ClickHandler) -> gpui::Stateful<gpui::Div>
 {
     let hover_bg: Hsla = theme.action_hover.to_hsla();
     base_button(label, icon, on_click).bg(theme.action.to_hsla()).text_color(theme.action_label.to_hsla()).border_1().border_color(theme.action.to_hsla()).hover(move |style| style.bg(hover_bg))
 }
 
-fn button_secondary(theme: &Theme, label: SharedString, icon: &'static str, on_click: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>) -> gpui::Stateful<gpui::Div>
+fn button_secondary(theme: &Theme, label: SharedString, icon: &'static str, on_click: ClickHandler) -> gpui::Stateful<gpui::Div>
 {
     let hover_bg: Hsla = theme.surface_hover.to_hsla();
     base_button(label, icon, on_click).bg(theme.surface.to_hsla()).text_color(theme.text.to_hsla()).border_1().border_color(theme.border.to_hsla()).hover(move |style| style.bg(hover_bg))

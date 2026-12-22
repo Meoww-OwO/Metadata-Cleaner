@@ -179,11 +179,10 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
         name_stack = name_stack.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(if is_error { theme.error.to_hsla() } else { theme.text_secondary.to_hsla() }).truncate().child(summary));
     }
     if let Some(detail) = error_detail_text(row, labels)
+        && is_error
+        && expanded
     {
-        if is_error && expanded
-        {
-            name_stack = name_stack.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(detail));
-        }
+        name_stack = name_stack.child(div().text_size(px(SMALL_FONT_SIZE)).text_color(theme.text_secondary.to_hsla()).child(detail));
     }
 
     let type_pill = {
@@ -200,12 +199,7 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
     if row.is_expandable()
     {
         let chevron_icon = if expanded { ICON_CHEVRON_DOWN } else { ICON_CHEVRON_RIGHT };
-        let expand_cb = {
-            let cb = on_action.clone();
-            let id = row.id;
-            move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::ToggleExpand(id), window, cx)
-        };
-        row_body = row_body.child(div().id(SharedString::from(format!("row-toggle-{}", index))).w(px(COLUMN_CHEVRON)).flex_none().flex().items_center().justify_center().cursor_pointer().child(gpui::svg().data(chevron_icon.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())).on_click(expand_cb));
+        row_body = row_body.child(div().w(px(COLUMN_CHEVRON)).flex_none().flex().items_center().justify_center().child(gpui::svg().data(chevron_icon.as_bytes()).size(px(14.0)).text_color(theme.text_secondary.to_hsla())));
     }
     else if is_processing
     {
@@ -218,6 +212,15 @@ fn render_row(index: usize, row: &FileRow, expanded: bool, theme: &Theme, labels
 
     let row_bg = if is_error { theme.surface.with_alpha(0.6) } else { theme.background.with_alpha(0.0) };
     let mut container = div().id(SharedString::from(format!("file-row-{}", index))).w_full().flex().flex_col().bg(row_bg).border_b_1().border_color(theme.border.to_hsla()).hover(move |style| style.bg(hover_bg));
+    if row.is_expandable()
+    {
+        let toggle_cb = {
+            let cb = on_action.clone();
+            let id = row.id;
+            move |_event: &gpui::ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| cb(TableAction::ToggleExpand(id), window, cx)
+        };
+        container = container.cursor_pointer().on_click(toggle_cb);
+    }
     container = container.child(div().w_full().min_h(px(ROW_BASE_HEIGHT)).flex().items_center().px(px(ROW_PADDING_X)).py(px(4.0)).child(row_body));
     if expanded
     {
@@ -253,7 +256,7 @@ fn outcome_summary(row: &FileRow, labels: &TableLabels, _theme: &Theme) -> Optio
 {
     match row.status
     {
-        ProcessingStatus::Pending => Some(labels.no_metadata_found.clone()).filter(|_| false),
+        ProcessingStatus::Pending => None,
         ProcessingStatus::Reading | ProcessingStatus::Processing => None,
         ProcessingStatus::Complete | ProcessingStatus::NoMetadataFound => match row.outcome_kind
         {

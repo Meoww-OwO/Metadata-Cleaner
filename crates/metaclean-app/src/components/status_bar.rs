@@ -2,14 +2,16 @@ use crate::assets::{FONT_FAMILY, ICON_GEAR};
 use crate::theme::Theme;
 use gpui::{div, px, AnyElement, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled};
 
+pub type StatusBarCallback = Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>;
+
 pub struct StatusBarProps
 {
     pub theme: Theme,
     pub summary: Option<SharedString>,
     pub clear_label: SharedString,
     pub settings_open: bool,
-    pub on_toggle_settings: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>,
-    pub on_clear: Box<dyn Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static>,
+    pub on_toggle_settings: StatusBarCallback,
+    pub on_clear: StatusBarCallback,
 }
 
 pub fn render_status_bar(props: StatusBarProps) -> AnyElement
