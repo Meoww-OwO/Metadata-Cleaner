@@ -57,12 +57,28 @@ jobs:
             libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libxcb-xkb-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev \
             libxcb-image0-dev libxcb-keysyms1-dev libxcb-icccm4-dev libxcb-util-dev \
+            libx11-dev libx11-xcb-dev libvulkan-dev libasound2-dev rpm libfuse2t64 || \
+          sudo apt-get install -y build-essential pkg-config libfontconfig-dev libfreetype-dev \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libxcb-xkb-dev \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev \
+            libxcb-image0-dev libxcb-keysyms1-dev libxcb-icccm4-dev libxcb-util-dev \
             libx11-dev libx11-xcb-dev libvulkan-dev libasound2-dev rpm
       - name: Build and package
         run: |
+          set +e
           cargo build --release -p metaclean-app --target x86_64-unknown-linux-gnu
+          status=$?
+          if [ $status -ne 0 ]; then
+            echo "::error::cargo build failed with $status"
+            exit $status
+          fi
           version=$(grep -m1 '^version = ' Cargo.toml | sed -E 's/version = "([^"]+)"/\1/')
-          VERSION="$version" TARGET=x86_64-unknown-linux-gnu bash packaging/linux/package.sh
+          VERSION="$version" TARGET=x86_64-unknown-linux-gnu bash packaging/linux/package.sh 2>&1 | tee package.log
+          status=${PIPESTATUS[0]}
+          if [ $status -ne 0 ]; then
+            tail -n 15 package.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit $status
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64
