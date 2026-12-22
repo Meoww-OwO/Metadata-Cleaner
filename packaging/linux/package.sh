@@ -66,6 +66,6 @@ mkdir -p "$RPMTOP/SOURCES" "$RPMTOP/SPECS" "$RPMTOP/BUILD" "$RPMTOP/RPMS" "$RPMT
 cp "$BIN" "$RPMTOP/SOURCES/metaclean"
 cp "$DESKTOP" "$RPMTOP/SOURCES/metaclean.desktop"
 cp "$ICON" "$RPMTOP/SOURCES/metaclean.png"
-cp "$ROOT/packaging/linux/metaclean.spec" "$RPMTOP/SPECS/metaclean.spec"
-rpmbuild -bb --define "_topdir $RPMTOP" --define "version $VERSION" --define "_sourcedir $RPMTOP/SOURCES" "$RPMTOP/SPECS/metaclean.spec"
+sed "s/@VERSION@/$VERSION/" "$ROOT/packaging/linux/metaclean.spec" > "$RPMTOP/SPECS/metaclean.spec"
+rpmbuild -bb --define "_topdir $RPMTOP" --define "_sourcedir $RPMTOP/SOURCES" "$RPMTOP/SPECS/metaclean.spec"
 cp "$RPMTOP/RPMS"/*/metaclean-"$VERSION"-*.rpm "$DIST/"
